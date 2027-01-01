@@ -41,8 +41,10 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chips button{font-family:Cambria,Georgia,serif;color:var(--tinta);font-size:16px}
   .quem{--c:#2f6fdb}.acao{--c:#d9480f}.coisa{--c:#2b8a3e}.qualidade{--c:#8a3ec2}.dono{--c:#c2255c}.outra{--c:#6c757d}
-  .frase-ru span[class]{border-bottom:3px solid var(--c)}
-  button:is(.quem,.acao,.coisa,.qualidade,.dono,.outra){background:color-mix(in srgb,var(--c) 12%,#fff);border-color:var(--c);border-bottom-width:4px}
+  .frase-ru span[class],.origem span[class]{color:var(--c);border-bottom:3px solid var(--c)}
+  .origem span[class]{font-weight:700}
+  .cabeca:is(.quem,.acao,.coisa,.qualidade,.dono,.outra){color:var(--c)}
+  button:is(.quem,.acao,.coisa,.qualidade,.dono,.outra){color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-color:var(--c);border-bottom-width:4px}
   .legenda{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;font-size:11px;font-weight:700;color:#fff}
   .legenda span{background:var(--c);border-radius:999px;padding:1px 8px}
   .rodape{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:16px}
@@ -134,6 +136,20 @@
   const secaoFala = (titulo, linhas, nota) => el("div", null, el("h3", null, titulo), el("ul", null, linhas), nota ? el("div", { class: "aviso" }, nota) : null);
   const jeitos = (fala) => fala ? secaoFala("Jeito natural de falar", fala.outros.length ? [el("li", null, "Também dá para dizer: ", el("span", { class: "ru" }, fala.outros.join(", ")))] : [], fala.nota) : null;
   const naConversa = (fala) => fala ? secaoFala("Na conversa", fala.sentidos.map((s) => el("li", null, s)), fala.nota) : null;
+
+  // O texto original com a cor da palavra russa correspondente. Sem correspondência certa, fica sem cor.
+  const ARTIGOS = new Set("a o os as um uma de do da the an of el la los las un".split(" "));
+  function originalPintado(texto, palavrasRu, glosas, de, classe) {
+    const a = g.LupaEscrever.alinhar(texto, palavrasRu, glosas, de === "pt");
+    let j = 0;
+    return String(texto).split(/(\p{L}[\p{L}\p{M}'-]*)/u).map((x, i) => {
+      if (!(i % 2)) return x;
+      const par = a.pt[j++], cor = par && par.ru >= 0 ? classe(palavrasRu[par.ru]) : null;
+      return cor && (cor === "outra" || !ARTIGOS.has(x.toLowerCase())) ? el("span", { class: cor }, x) : x;
+    });
+  }
+  const russoPintado = (texto, classe) => String(texto).split(/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u).map((x, i) => i % 2 && classe(R.semAcento(x)) ? el("span", { class: classe(R.semAcento(x)) }, x) : x);
+  const semPonto = (x) => x.trim().toLowerCase().replace(/[.!?,;:…]+$/, "");
 
   const itemDicionario = (x) => el("li", null, el("span", { class: "classe" }, x.classe + (x.lema ? " " + x.lema : "") + ": "), x.texto);
   const secao = (titulo, lista) => lista.length ? el("div", null, el("h3", null, titulo), el("ul", null, lista.map(itemDicionario))) : null;
@@ -228,7 +244,7 @@
       opcoes.salvou && opcoes.salvou();
     }
 
-    const titulo = (texto) => el("div", { class: "cabeca ru", lang: "ru" }, R.partesTonica(texto).map((p) => p.forte ? el("b", null, p.t) : p.t));
+    const titulo = (texto, cor) => el("div", { class: ["cabeca ru", cor].filter(Boolean).join(" "), lang: "ru" }, R.partesTonica(texto).map((p) => p.forte ? el("b", null, p.t) : p.t));
 
     const erroDe = (e, texto, para) => {
       if (String(e.message) === "recarregar") return el("div", { class: "erro" }, "A extensão foi atualizada. Recarregue esta página (F5).");
@@ -246,6 +262,7 @@
       const simples = g.LupaFalas.glosa(palavra);
       const s = { trad: null, erroTrad: null, blocos: null, sentidos: [], girias: [], erroDic: null };
       let botaoSalvo = false;
+      let cor = "";
 
       const tonica = () => {
         if (curso[0]) return curso[0].ru;
@@ -303,8 +320,8 @@
         corpo.replaceChildren(...[
           ctx.voltar ? el("button", { type: "button", onclick: ctx.voltar }, "Voltar à frase") : null,
           ctx.seletor ? ctx.seletor() : null,
-          ctx.origem ? el("div", { class: "origem" }, "“" + ctx.origem + "” em russo:") : null,
-          el("div", { class: "topo" }, titulo(forte), el("div", { class: "botoes" },
+          ctx.origem ? el("div", { class: "origem" }, "“", cor ? el("span", { class: cor }, ctx.origem) : ctx.origem, "” em russo:") : null,
+          el("div", { class: "topo" }, titulo(forte, cor), el("div", { class: "botoes" },
             el("button", { class: "redondo", type: "button", title: "Ouvir", "aria-label": "Ouvir a pronúncia", onclick: () => falar(forte, aviso) }, "🔊"), botaoFechar())),
           el("div", { class: "translit" }, R.transliterar(palavra), curso[0] ? "  (lição " + curso[0].licao + " do seu curso)" : ""),
           aviso,
@@ -326,6 +343,7 @@
       }
 
       desenhar();
+      g.LupaPapeis.colorir(palavra, (p) => dicionario(p), (mapa) => { cor = mapa.get(R.semAcento(palavra).toLowerCase()) || ""; desenhar(); }, () => minha === vez);
 
       traduzir(palavra, "ru", "pt").then((t) => { s.trad = t; desenhar(); }, (e) => { s.erroTrad = e; desenhar(); });
 
@@ -398,7 +416,7 @@
       const lista = R.palavras(texto);
       const curta = lista.length >= 2 && lista.length <= 5;
       const dito = lingua === "ru" && !ctx.origem ? g.LupaFalas.doRusso(texto) : null;
-      let papeis = new Map();
+      let papeis = new Map(), glosas = [];
 
       function desenhar() {
         if (minha !== vez) return;
@@ -415,8 +433,8 @@
           ctx.seletor ? ctx.seletor() : null,
           el("div", { class: "topo" },
             el("div", null,
-              ctx.origem ? el("div", { class: "origem" }, ctx.origem) : null,
-              el("div", { class: "frase-ru ru", lang: lingua }, lingua !== "ru" ? texto : texto.split(/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u).map((x, i) => i % 2 && classe(R.semAcento(x)) ? el("span", { class: classe(R.semAcento(x)) }, x) : x))),
+              ctx.origem ? el("div", { class: "origem" }, originalPintado(ctx.origem, chips, glosas, ctx.de || "pt", classe)) : null,
+              el("div", { class: "frase-ru ru", lang: lingua }, lingua !== "ru" ? texto : russoPintado(texto, classe))),
             el("div", { class: "botoes" },
               el("button", { class: "redondo", type: "button", title: "Ouvir", "aria-label": "Ouvir a frase", onclick: () => falar(texto, aviso, lingua) }, "🔊"),
               botaoFechar())),
@@ -438,6 +456,14 @@
       }
 
       desenhar();
+      // O que cada palavra russa quer dizer, para achar a par dela no texto original.
+      if (lingua === "ru" && ctx.origem) {
+        const unicas = Array.from(new Set(lista.filter((p) => R.temCirilico(p)))).slice(0, 40), de = ctx.de || "pt";
+        traduzir(unicas.join("\n").toLowerCase(), "ru", de).then((t) => {
+          const g2 = t.texto.split("\n").map(semPonto);
+          if (g2.length === unicas.length) { glosas = unicas.map((p, i) => (de === "pt" && g.LupaFalas.glosa(p)) || g2[i]); desenhar(); }
+        }, () => {});
+      }
       // As cores chegam aos poucos, conforme o dicionário responde.
       if (lingua === "ru") g.LupaPapeis.colorir(texto, (p) => dicionario(p), (mapa) => { papeis = mapa; desenhar(); }, () => minha === vez);
       if (!ctx.origem && !s.t) traduzir(texto, lingua, "pt").then((t) => { s.t = t; desenhar(); }, (e) => { s.erro = e; desenhar(); });
@@ -465,7 +491,7 @@
           ? { texto: await F.traduzirTexto(texto, async (x) => (await traduzir(x, de, "ru")).texto, "ru", de), opcoes: [] }
           : await traduzir(F.arrumar(texto, de), de, "ru");
         if (minha !== vez) return;
-        const ctx = { origem: texto, opcoes: t.opcoes, fala: F.explicar(texto, t.texto), seletor: idiomas };
+        const ctx = { origem: texto, de, opcoes: t.opcoes, fala: F.explicar(texto, t.texto), seletor: idiomas };
         const uma = R.palavras(texto).length === 1 && R.palavras(t.texto).length === 1;
         return uma && R.temCirilico(t.texto) ? verbete(R.limpar(t.texto), ctx) : frase(t.texto, "ru", ctx);
       } catch (e) {
@@ -509,7 +535,7 @@
         const aviso = el("div", { class: "aviso" });
         corpo.replaceChildren(
           el("div", { class: "topo" },
-            el("div", null, el("div", { class: "origem" }, pt), el("div", { class: "frase-ru ru", lang: lingua }, ru)),
+            el("div", null, el("div", { class: "origem" }, lingua === "ru" ? originalPintado(pt, lista, lista.map((p, i) => simplesDe(p) || s.sentidos[i] || ""), g.LupaFalas.origemDe(pt) || "pt", (p) => papeis.get(R.semAcento(p).toLowerCase())) : pt), el("div", { class: "frase-ru ru", lang: lingua }, lingua === "ru" ? russoPintado(ru, (p) => papeis.get(p.toLowerCase())) : ru)),
             el("div", { class: "botoes" }, el("button", { class: "redondo", type: "button", title: "Ouvir", "aria-label": "Ouvir a frase", onclick: () => falar(ru, aviso, lingua) }, "🔊"), botaoFechar())),
           aviso,
           oSentido(),

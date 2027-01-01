@@ -47,7 +47,7 @@
   }
 
   g.LupaEscrever = { alinhar, traduzirTexto };
-  if (typeof document === "undefined" || window.__lupaEscrever) return;
+  if (typeof document === "undefined" || window.__lupaEscrever || /-extension:$/.test(location.protocol)) return;
   window.__lupaEscrever = true;
 
   const R = g.LupaRu;
