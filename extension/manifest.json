@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lupa: tradutor de estudo",
-  "version": "1.11.1",
+  "version": "1.12.0",
   "description": "Traduz e explica russo, inglês e espanhol, com significado, forma da palavra e gírias.",
   "permissions": ["storage", "contextMenus", "alarms"],
   "host_permissions": ["https://translate.googleapis.com/*", "https://en.wiktionary.org/*", "https://api.urbandictionary.com/*"],
@@ -10,7 +10,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["ui.js", "ru.js", "dicionario.js", "curso.js", "card.js", "content.js", "escrever.js"],
+      "js": ["ui.js", "ru.js", "dicionario.js", "curso.js", "frases.js", "falas.js", "card.js", "content.js", "escrever.js"],
       "run_at": "document_idle"
     },
     {

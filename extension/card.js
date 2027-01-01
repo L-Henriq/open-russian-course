@@ -125,6 +125,11 @@
     return { blocos, sentidos, girias };
   }
 
+  // Gíria e expressão conhecida: o que quer dizer na conversa e outros jeitos de falar.
+  const secaoFala = (titulo, linhas, nota) => el("div", null, el("h3", null, titulo), el("ul", null, linhas), nota ? el("div", { class: "aviso" }, nota) : null);
+  const jeitos = (fala) => fala ? secaoFala("Jeito natural de falar", fala.outros.length ? [el("li", null, "Também dá para dizer: ", el("span", { class: "ru" }, fala.outros.join(", ")))] : [], fala.nota) : null;
+  const naConversa = (fala) => fala ? secaoFala("Na conversa", fala.sentidos.map((s) => el("li", null, s)), fala.nota) : null;
+
   const itemDicionario = (x) => el("li", null, el("span", { class: "classe" }, x.classe + (x.lema ? " " + x.lema : "") + ": "), x.texto);
   const secao = (titulo, lista) => lista.length ? el("div", null, el("h3", null, titulo), el("ul", null, lista.map(itemDicionario))) : null;
 
@@ -232,6 +237,8 @@
       const minha = ++vez;
       const locais = g.LupaDic.procurar(palavra);
       const curso = doCurso(palavra);
+      const dito = g.LupaFalas.doRusso(palavra);
+      const simples = g.LupaFalas.glosa(palavra);
       const s = { trad: null, erroTrad: null, blocos: null, sentidos: [], girias: [], erroDic: null };
       let botaoSalvo = false;
 
@@ -246,7 +253,7 @@
         if (minha !== vez) return;
         const forte = tonica();
         const aviso = el("div", { class: "aviso" });
-        const principal = curso[0] ? curso[0].pt : locais[0] ? locais[0].entrada.sentidos.join("; ") : s.trad ? s.trad.texto.toLowerCase() : null;
+        const principal = curso[0] ? curso[0].pt : locais[0] ? locais[0].entrada.sentidos.join("; ") : simples || (dito ? dito.pt : s.trad ? s.trad.texto.toLowerCase() : null);
 
         const porque = [];
         const vistos = new Set();
@@ -299,6 +306,7 @@
           principal ? el("div", { class: "traducao" }, principal) : s.erroTrad ? null : el("div", { class: "aviso" }, "Traduzindo…"),
           s.erroTrad ? erroDe(s.erroTrad, palavra, "pt") : null,
           s.trad && principal && R.chave(s.trad.texto) !== R.chave(principal) ? el("div", { class: "aviso" }, "Google: " + s.trad.texto.toLowerCase()) : null,
+          ctx.fala ? jeitos(ctx.fala) : naConversa(dito),
           outras.length ? el("div", null, el("h3", null, "Outras formas de dizer"), el("ul", null, outras.map((t) => el("li", null, el("span", { class: "ru" }, t.termo), " (" + t.volta.join(", ") + ")")))) : null,
           porque.length ? el("div", { class: "porque" }, el("h3", null, "Por que é assim"), porque) : null,
           secao("Gíria e uso informal", s.girias),
@@ -384,12 +392,13 @@
       const voltar = () => { ++vez; frase(texto, lingua, ctx); };
       const lista = R.palavras(texto);
       const curta = lista.length >= 2 && lista.length <= 5;
+      const dito = lingua === "ru" && !ctx.origem ? g.LupaFalas.doRusso(texto) : null;
 
       function desenhar() {
         if (minha !== vez) return;
         const aviso = el("div", { class: "aviso" });
         const chips = Array.from(new Set(lista.filter((p) => lingua !== "ru" || R.temCirilico(p)))).slice(0, 40);
-        const traducao = ctx.origem ? null : s.t ? s.t.texto : null;
+        const traducao = ctx.origem ? null : dito ? dito.pt : s.t ? s.t.texto : null;
         const salvarBotao = el("button", { class: "principal", type: "button" }, "Guardar nas palavras vistas");
         salvarBotao.addEventListener("click", () => salvar({ ru: texto, lingua, pt: ctx.origem || traducao || "", nota: s.girias[0] ? s.girias[0].texto.slice(0, 400) : "", uso: ctx.origem ? "" : undefined }, salvarBotao));
         const abrir = (p) => lingua === "ru" ? verbete(p, { voltar, frase: texto }) : estrangeiro(p, lingua, { voltar, frase: texto });
@@ -406,15 +415,16 @@
           lingua === "ru" ? el("div", { class: "translit" }, R.transliterar(texto)) : null,
           aviso,
           traducao ? el("div", { class: "traducao" }, traducao) : null,
-          !ctx.origem && !s.t && !s.erro ? el("div", { class: "aviso" }, "Traduzindo…") : null,
-          s.erro ? erroDe(s.erro, texto, "pt") : null,
+          !ctx.origem && !dito && !s.t && !s.erro ? el("div", { class: "aviso" }, "Traduzindo…") : null,
+          s.erro && !dito ? erroDe(s.erro, texto, "pt") : null,
+          ctx.fala ? jeitos(ctx.fala) : naConversa(dito),
           secao("Como expressão: gíria", s.girias),
           secao("Como expressão", s.sentidos),
           curta && lingua !== "ru" ? urban(texto, s, desenhar) : null,
           chips.length ? el("div", null, el("h3", null, "Toque numa palavra para entender"), el("div", { class: "chips" },
             chips.map((p) => el("button", { type: "button", onclick: () => abrir(p) }, p)))) : null,
-          ctx.origem || s.t ? el("div", { class: "rodape" }, salvarBotao) : null,
-          el("div", { class: "fonte" }, "Tradução automática do Google. Ela pode errar em frases."),
+          ctx.origem || dito || s.t ? el("div", { class: "rodape" }, salvarBotao) : null,
+          el("div", { class: "fonte" }, dito || ctx.fala || ctx.frasario ? "Expressão do frasário da Lupa." : "Tradução automática do Google. Ela pode errar em frases."),
         ].filter(Boolean));
       }
 
@@ -430,7 +440,9 @@
       const minha = ++vez;
       corpo.replaceChildren(el("div", { class: "topo" }, el("div", { class: "aviso" }, "Traduzindo…"), el("div", { class: "botoes" }, botaoFechar())));
       try {
+        const F = g.LupaFalas;
         let direta = null;
+        if (!de) de = F.origemDe(texto);
         if (!de) {
           direta = await traduzir(texto, "auto", "pt");
           const i = direta.idioma;
@@ -440,14 +452,20 @@
         if (minha !== vez) return;
         const idiomas = () => escolha("O texto é:", ["pt", "en", "es"], de, (k) => latino(texto, k));
         if (de !== "pt") {
-          const ctx = { seletor: idiomas, trad: direta };
+          const a = F.analisar(texto, de);
+          if (a.toda) direta = { texto: a.partes.map((p) => F.montar(p, "pt")).join(" "), opcoes: [] };
+          const ctx = { seletor: idiomas, trad: direta, frasario: a.toda };
           return R.palavras(texto).length === 1 ? estrangeiro(R.limpar(texto), de, ctx) : frase(texto, de, ctx);
         }
         let { alvo = "ru" } = await chrome.storage.local.get("alvo");
-        const t = await traduzir(texto, "pt", alvo);
+        // Com expressão conhecida ou risada, monta por partes; senão, manda tudo ao Google já por extenso.
+        const porPartes = F.analisar(texto, "pt").partes.some((p) => p.fala) || new RegExp(F.RISO.source, "iu").test(texto);
+        const t = porPartes
+          ? { texto: await F.traduzirTexto(texto, async (x) => (await traduzir(x, "pt", alvo)).texto, alvo, "pt"), opcoes: [] }
+          : await traduzir(F.arrumar(texto, "pt"), "pt", alvo);
         if (minha !== vez) return;
         const destino = alvo;
-        const ctx = { origem: texto, opcoes: t.opcoes, seletor: () => el("div", null, idiomas(),
+        const ctx = { origem: texto, opcoes: t.opcoes, fala: destino === "ru" ? F.explicar(texto, t.texto) : null, seletor: () => el("div", null, idiomas(),
           escolha("Traduzir para:", ["ru", "en", "es"], destino, async (k) => { await chrome.storage.local.set({ alvo: k }); latino(texto, "pt"); })) };
         const uma = R.palavras(texto).length === 1 && R.palavras(t.texto).length === 1;
         if (destino === "ru") return uma && R.temCirilico(t.texto) ? verbete(R.limpar(t.texto), ctx) : frase(t.texto, "ru", ctx);
@@ -479,6 +497,14 @@
         const motivo = R.explicarForma(tags).porque.map((t) => t.replace(/^[^:.]+: /, "")).join(" ");
         return [lema ? "Vem de " + lema + "." : "", motivo.charAt(0).toUpperCase() + motivo.slice(1)].filter(Boolean).join(" ");
       };
+      const F = g.LupaFalas;
+      const dita = lingua === "ru" ? F.explicar(pt, ru) : null;
+      const oSentido = () => {
+        if (dita) return el("div", null, el("h3", null, "O sentido"), el("p", null, "É o jeito natural de falar isso em russo." + (dita.nota ? " " + dita.nota : "")),
+          dita.outros.length ? el("p", null, "Também dá para dizer: ", el("span", { class: "ru" }, dita.outros.join(", "))) : null);
+        return el("div", null, el("h3", null, "O sentido"), el("p", null, s.volta === null ? "Conferindo…" : s.volta ? "O " + NOME[lingua].toLowerCase() + ", lido de volta em português, diz: “" + s.volta + "”" : "Não consegui conferir agora."));
+      };
+      const simplesDe = (p) => (lingua === "ru" ? F.glosa(p) : "");
       function desenhar() {
         if (minha !== vez) return;
         const aviso = el("div", { class: "aviso" });
@@ -487,16 +513,16 @@
             el("div", null, el("div", { class: "origem" }, pt), el("div", { class: "frase-ru ru", lang: lingua }, ru)),
             el("div", { class: "botoes" }, el("button", { class: "redondo", type: "button", title: "Ouvir", "aria-label": "Ouvir a frase", onclick: () => falar(ru, aviso, lingua) }, "🔊"), botaoFechar())),
           aviso,
-          el("div", null, el("h3", null, "O sentido"), el("p", null, s.volta === null ? "Conferindo…" : s.volta ? "O " + NOME[lingua].toLowerCase() + ", lido de volta em português, diz: “" + s.volta + "”" : "Não consegui conferir agora.")),
+          oSentido(),
           el("div", { class: "porque" }, el("h3", null, "Palavra por palavra"), lista.map((p, i) => el("p", null,
             el("button", { type: "button", class: "ru", onclick: () => lingua === "ru" ? verbete(p.toLowerCase(), { voltar, frase: ru }) : estrangeiro(p.toLowerCase(), lingua, { voltar, frase: ru }) }, p),
-            " " + (s.sentidos[i] || "…") + ". " + (s.formas[p] || "")))),
+            " " + (simplesDe(p) || s.sentidos[i] || "…") + ". " + (s.formas[p] || "")))),
           el("div", { class: "fonte" }, "Toque numa palavra para ver mais. Tradução automática: pode errar."),
         );
       }
       desenhar();
-      traduzir(ru, lingua, "pt").then((t) => { s.volta = t.texto; desenhar(); }, () => { s.volta = ""; desenhar(); });
-      traduzir(lista.join("\n").toLowerCase(), lingua, "pt").then((t) => { s.sentidos = t.texto.split("\n").map((x) => x.trim().toLowerCase()); desenhar(); }, () => {});
+      if (!dita) traduzir(ru, lingua, "pt").then((t) => { s.volta = t.texto; desenhar(); }, () => { s.volta = ""; desenhar(); });
+      traduzir(lista.join("\n").toLowerCase(), lingua, "pt").then((t) => { s.sentidos = t.texto.split("\n").map((x) => x.trim().toLowerCase().replace(/[.!?,;:…]+$/, "")); desenhar(); }, () => {});
       (async () => {
         for (const p of lingua === "ru" ? lista : []) {
           if (minha !== vez) return;

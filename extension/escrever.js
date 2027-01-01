@@ -13,23 +13,9 @@
   const ABREV = { vc: "você", vcs: "vocês", q: "que", pq: "porque", oq: "o que", tb: "também", tbm: "também", n: "não", "ñ": "não", nn: "não", blz: "beleza", vlw: "valeu", obg: "obrigado",
     mds: "meu Deus", sdds: "saudades", hj: "hoje", agr: "agora", dnv: "de novo", dps: "depois", qnd: "quando", qdo: "quando", cmg: "comigo", ctg: "contigo", td: "tudo", msm: "mesmo",
     mt: "muito", mto: "muito", pfv: "por favor", pfvr: "por favor", tmj: "estamos juntos", vdd: "verdade", nd: "nada", "tô": "estou", "tá": "está", pra: "para" };
-  const RISO = /(?<!\p{L})((?:k{2,}|(?:rs){2,}|(?:ha){2,}h?|(?:hua){2,}|(?:hue){2,}|(?:ja){2,}j?)(?!\p{L}))/giu;
-  const ehRiso = (p) => new RegExp("^(?:" + RISO.source + ")$", "iu").test(p);
-  const expandir = (s) => s.replace(/[\p{L}\p{M}]+/gu, (p) => {
-    const e = ABREV[p.toLowerCase()];
-    return !e ? p : p[0] !== p[0].toLowerCase() ? e[0].toUpperCase() + e.slice(1) : e;
-  });
-
-  // Traduz trecho por trecho: a risada vira a risada russa, o resto vai para o tradutor já por extenso.
-  async function traduzirTexto(texto, traduz, lingua = "ru") {
-    const pedacos = texto.split(RISO);
-    const saida = [];
-    for (let i = 0; i < pedacos.length; i++) {
-      if (i % 2) { const r = { ru: "ахахах", en: "hahaha", es: "jajaja" }[lingua]; saida.push(pedacos[i] === pedacos[i].toUpperCase() ? r.toUpperCase() : r); }
-      else if (/\p{L}/u.test(pedacos[i])) saida.push((await traduz(expandir(pedacos[i].trim()))).trim());
-    }
-    return saida.join(" ");
-  }
+  const F = () => g.LupaFalas;
+  const ehRiso = (p) => F().ehRiso(p);
+  const traduzirTexto = (texto, traduz, lingua, origem) => F().traduzirTexto(texto, traduz, lingua, origem);
 
   function nota(pt, glosa) {
     if (pt === glosa) return 10;
@@ -274,27 +260,27 @@
     ultimo = frase;
     if (!res) avisar(t("Traduzindo…"));
     const minha = ++vez;
-    let lingua = alvo, origem = "";
+    // Reconhece a língua aqui mesmo quando dá; senão o Google diz. Se for a mesma da tradução, mostra em russo.
+    let origem = F().origemDe(frase), lingua = origem && origem === alvo ? "ru" : alvo;
     const pedirTexto = async (texto, de, para) => R.lerTraducao(await pedir({ tipo: "traduzir", texto, de, para }));
     try {
       const ru = await traduzirTexto(frase, async (texto) => {
         let r = await pedirTexto(texto, origem || "auto", lingua);
         if (!origem) {
-          // Reconhece em que língua você está escrevendo. Se for a mesma da tradução, mostra em russo.
           origem = { en: "en", es: "es", ca: "es" }[r.idioma] || "pt";
           if (origem === lingua) { lingua = "ru"; r = await pedirTexto(texto, origem, lingua); }
         }
         return r.texto;
-      }, lingua);
+      }, () => lingua, origem);
       origem = origem || "pt";
       const palavras = partes(ru).slice(0, 90);
       if (!palavras.length || minha !== vez) return;
-      const mostrar = () => { res = { lingua, origem, pt: frase, ru, a: alinhar(frase, palavras, palavras.map((p) => vistas.get(origem + lingua + p.toLowerCase()) || ""), origem === "pt" && lingua === "ru") }; desenhar(); };
+      const mostrar = () => { res = { lingua, origem, pt: frase, ru, a: alinhar(frase, palavras, palavras.map((p) => (origem === "pt" && lingua === "ru" && F().glosa(p)) || vistas.get(origem + lingua + p.toLowerCase()) || ""), origem === "pt" && lingua === "ru") }; desenhar(); };
       mostrar();
       const novas = [...new Set(palavras.map((p) => p.toLowerCase()))].filter((p) => !vistas.has(origem + lingua + p));
       if (!novas.length) return;
       try {
-        const glosas = R.lerTraducao(await pedir({ tipo: "traduzir", texto: novas.join("\n"), de: lingua, para: origem })).texto.split("\n").map((x) => x.trim().toLowerCase());
+        const glosas = R.lerTraducao(await pedir({ tipo: "traduzir", texto: novas.join("\n"), de: lingua, para: origem })).texto.split("\n").map((x) => x.trim().toLowerCase().replace(/[.!?,;:…]+$/, ""));
         if (glosas.length === novas.length) novas.forEach((p, i) => vistas.set(origem + lingua + p, glosas[i]));
         if (vistas.size > 2000) vistas.clear();
       } catch (e) {}
