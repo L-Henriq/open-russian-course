@@ -148,6 +148,10 @@ summary::-webkit-details-marker{display:none}
 .minhas .uso{display:block;font:400 18px/1.6 var(--titulo);border-left:2px solid var(--margem);padding-left:12px;margin:8px 0}
 .minhas small{display:block;color:var(--tinta2);font-size:13px}
 .campo{width:100%;font:400 17px/1.5 var(--titulo);padding:12px 14px;border-radius:12px;border:1px solid var(--pauta);background:var(--folha);color:var(--tinta)}
+.aviso-idioma{grid-column:1/-1;margin:0 0 14px;padding:10px 16px;border-radius:12px;border:1px solid var(--pauta);background:var(--folha);line-height:1.55}
+.aviso-idioma p{margin:0}
+.aviso-idioma summary{font-weight:700;text-decoration:underline;margin-top:4px}
+.aviso-idioma ul{margin:8px 0 0;padding-left:20px}
 .faixa-minhas{display:block;margin:0 0 14px;padding:10px 16px;border-radius:12px;background:var(--marca);text-decoration:none;color:var(--tinta);grid-column:1/-1}
 .mic.ouvindo{outline:4px solid color-mix(in srgb,var(--margem) 40%,transparent)}
 .vazio{padding:48px 20px;text-align:center}
@@ -449,10 +453,22 @@ function desenhar() {
   else if (r.v === "atividades") telaAtividades(tela);
   else if (r.v === "trilha") { if (window.telaTrilha) telaTrilha(tela, r.n); else tela.innerHTML = `<div class="folha vazio">${L("Abrindo a aventura…", "Opening the adventure…")}</div>`; }
   else telaLicao(tela, r.l);
+  if (idioma !== "pt" && (r.v === "licoes" || r.v === "trilha")) tela.insertAdjacentHTML("afterbegin", AVISO_IDIOMA);
   const n = salvas().length;
   if (n && r.v === "licoes") { const v = salvas().filter(vencida).length; tela.insertAdjacentHTML("afterbegin", `<a class="faixa-minhas" href="#minhas">${L(`Minhas palavras: ${n}. Para lembrar hoje: <strong>${v}</strong>.`, `My words: ${n}. To remember today: <strong>${v}</strong>.`)}</a>`); }
   regua();
 }
+/* for visitors who do not read Portuguese: what is still untranslated, and how the project works */
+const AVISO_IDIOMA = `<div class="aviso-idioma">
+  <p><strong>Heads up:</strong> the 500 Adventure lessons are still in Portuguese, and the Lupa extension translates into Portuguese. The rest of the site is in English.</p>
+  <details><summary>How this works</summary><ul>
+    <li>Start with Lessons, or open Adventure for 500 short scenes. Review, Activities, Level test and Rules help you practise.</li>
+    <li>It is free, with no account. Your progress is saved in this browser, and you can keep a copy in AI &amp; backup.</li>
+    <li>Lessons, cards, quizzes and audio work without AI. Free talk, corrections and explanations need your own AI, set up in AI &amp; backup. Your key stays in your browser and is sent only to the provider you pick.</li>
+    <li>Lupa is an optional extension for Chrome, Brave and Edge: select a word on a page to translate it, save it and bring it into My words.</li>
+    <li>The lessons were written by AI and have not been checked by a teacher or a native speaker.</li>
+  </ul></details>
+</div>`;
 function telaPlano() {
   const escritas = new Set(D.licoes.map(l => l.id));
   return `<div class="folha"><div class="cab"><h1>${L("Plano até o B1", "Plan to B1")}</h1><p>${L(`${D.licoes.length} de ${D.plano.reduce((n, m) => n + m.licoes.length, 0)} lições do curso estão escritas. As 500 lições por nível estão na Aventura.`, `${D.licoes.length} of ${D.plano.reduce((n, m) => n + m.licoes.length, 0)} course lessons are written. The 500 lessons by level are in Adventure.`)}</p></div><div class="miolo">
