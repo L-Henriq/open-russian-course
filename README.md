@@ -93,7 +93,6 @@ Forked the project? Change `REPO=` at the top of `update.bat` and `update.sh`. K
 
 - **The lessons and explanations were written by AI** and have not been reviewed by a teacher or a native speaker.
 - **Stress marks in the lessons were not checked against a dictionary.**
-- **The YouTube videos were found by search and not watched.** Many repeat: 52 different videos across the 500 lessons.
 - **Some lessons contain slang and swearing**, taught so you can recognise it.
 - Machine translation and AI answers can be wrong.
 - The update scripts have not been run on a real Windows or macOS machine yet, and the extension's self-reload has only been tested with a simulated browser. The AI connections were tested with simulated answers, not with real keys.
