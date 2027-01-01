@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lupa: tradutor de estudo",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Traduz e explica russo, inglês e espanhol, com significado, forma da palavra e gírias.",
   "permissions": ["storage", "contextMenus", "alarms"],
   "host_permissions": ["https://translate.googleapis.com/*", "https://en.wiktionary.org/*", "https://api.urbandictionary.com/*"],

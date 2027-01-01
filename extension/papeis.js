@@ -25,6 +25,36 @@
   }
   const podeSerGenitivo = (blocos) => blocos.some((b) => b.formas.some((f) => /genitive/.test(f.tags)));
 
+  // O dicionário nem sempre tem a página da forma ("автомати́ческой"). Pela terminação, monta a forma de
+  // dicionário do adjetivo; só vale se o dicionário confirmar que ela é mesmo um adjetivo.
+  const TERMINACAO = /^(.{3,}?)(ыми|ими|ого|его|ому|ему|ый|ий|ой|ей|ая|яя|ое|ее|ые|ие|ым|им|ом|ем|ых|их|ую|юю)$/;
+  const MOLE = lista("ий яя ее его ему ей им ем их юю ие ими");
+  function lemasDeAdjetivo(p) {
+    const m = p.match(TERMINACAO);
+    if (!m) return [];
+    const [, raiz, fim] = m;
+    const finais = /[гкхжчшщ]$/.test(raiz) ? ["ий", "ой"] : MOLE.has(fim) ? ["ий"] : ["ый", "ой"];
+    return finais.map((f) => raiz + f).filter((l) => l !== p);
+  }
+  // "adjetivo" com certeza, "talvez" (também é substantivo) ou nada.
+  function comoAdjetivo(blocos) {
+    const classes = new Set(blocos.map((b) => b.classe));
+    if (classes.has("verbo") || !(classes.has("adjetivo") || classes.has("particípio"))) return "";
+    return [...classes].every((c) => c === "adjetivo" || c === "particípio") ? "adjetivo" : "talvez";
+  }
+
+  // Palavra que é adjetivo e também substantivo ("ру́сской"): antes de um substantivo, é adjetivo.
+  function acertarAdjetivo(texto, mapa, talvez) {
+    let anterior = "";
+    for (const [i, x] of R.semAcento(texto).split(/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u).entries()) {
+      if (!(i % 2)) { if (/[^\s]/.test(x)) anterior = ""; continue; }
+      const p = x.toLowerCase();
+      if (anterior && (mapa.get(p) === "coisa" || mapa.get(p) === "dono")) mapa.set(anterior, "qualidade");
+      anterior = talvez.has(p) && !mapa.has(p) ? p : "";
+    }
+    return mapa;
+  }
+
   // Substantivo no genitivo logo depois de outro substantivo diz "de quem / de quê" (adjetivos podem vir no meio).
   function acertarDono(texto, mapa, genitivos) {
     let antes = "";
@@ -40,7 +70,7 @@
 
   async function colorir(texto, consultar, mostrar, vale) {
     const palavras = Array.from(new Set((R.semAcento(texto).match(/\p{L}+(?:[-'’]\p{L}+)*/gu) || []).map((p) => p.toLowerCase()))).filter(R.temCirilico).slice(0, 30);
-    const mapa = new Map(), genitivos = new Set();
+    const mapa = new Map(), genitivos = new Set(), talvez = new Set();
     for (const p of palavras) if (fixo(p)) mapa.set(p, fixo(p));
     if (mapa.size) mostrar(mapa);
     const faltam = palavras.filter((p) => !mapa.has(p));
@@ -49,14 +79,20 @@
       await Promise.all(faltam.slice(i, i + 3).map(async (p) => {
         try {
           const blocos = await consultar(p);
-          const papel = doDicionario(blocos);
-          if (papel) mapa.set(p, papel);
+          let papel = doDicionario(blocos), adjetivo = comoAdjetivo(blocos);
           if (podeSerGenitivo(blocos)) genitivos.add(p);
+          for (const lema of blocos.length ? [] : lemasDeAdjetivo(p)) {
+            adjetivo = comoAdjetivo(await consultar(lema));
+            if (adjetivo) break;
+          }
+          if (!papel && adjetivo === "adjetivo") papel = "qualidade";
+          else if (!papel && adjetivo) talvez.add(p);
+          if (papel) mapa.set(p, papel);
         } catch (e) {}
       }));
-      if (vale()) mostrar(acertarDono(texto, new Map(mapa), genitivos));
+      if (vale()) mostrar(acertarDono(texto, acertarAdjetivo(texto, new Map(mapa), talvez), genitivos));
     }
   }
 
-  g.LupaPapeis = { colorir, fixo, doDicionario, acertarDono, NOMES, ORDEM };
+  g.LupaPapeis = { colorir, fixo, doDicionario, lemasDeAdjetivo, acertarDono, NOMES, ORDEM };
 })(globalThis);
