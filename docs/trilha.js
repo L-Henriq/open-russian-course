@@ -213,6 +213,7 @@ Responda APENAS com JSON: {"itens": [{"frase": "como ele disse", "certa": "vers�
     if (t === "corrigir") return corrigirMissao(e);
     if (t === "concluir" || t === "lembrei") {
       const antes = feito(e.n), c = t === "lembrei" ? (b.dataset.n === "1" ? Math.min((antes?.c || 1) + 1, 5) : 1) : antes?.c || 1;
+      if (t === "lembrei") gravar("ERROS", "lv" + e.n, { ok: b.dataset.n === "1" ? 1 : 0, p: L("Você esqueceu a lição: ", "You forgot the lesson: ") + e.titulo, r: "", h: "#trilha-" + e.n });
       gravar("AVENT", "e" + e.n, { v: 1, c, d: dia(INTERVALO[c]) });
       if (t === "lembrei") { b.parentElement.innerHTML = `<p class="aviso">${L("Anotado. Esta lição volta em", "Noted. This lesson comes back in")} ${INTERVALO[c]} ${INTERVALO[c] === 1 ? L("dia", "day") : L("dias", "days")}.</p>`; return; }
       return redesenhar();
