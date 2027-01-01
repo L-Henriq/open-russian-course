@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lupa</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <div class="topo-popup"><h1>Lupa <span lang="ru">лу́па</span></h1>
+  <div id="linguas" role="group" aria-label="PT / EN / ES"><button type="button" data-ui="pt">PT</button><button type="button" data-ui="en">EN</button><button type="button" data-ui="es">ES</button></div></div>
+  <form id="busca">
+    <input id="texto" autocomplete="off" placeholder="Palavra ou frase" aria-label="Palavra ou frase">
+    <button data-t>Traduzir</button>
+  </form>
+</header>
+<div id="resultado"></div>
+<main>
+  <label class="opcao"><input type="checkbox" id="auto"> <span data-t>Abrir sozinho ao selecionar texto em russo</span></label>
+  <label class="opcao"><input type="checkbox" id="escrever"> <span data-t>Ajudar a escrever: traduz o que você digita em português, inglês ou espanhol</span></label>
+  <div class="barra">
+    <h2><span data-t>Palavras que já vi</span> <span id="total"></span></h2>
+    <div>
+      <button type="button" id="treinar" aria-pressed="false" data-t>Treinar</button>
+      <button type="button" id="exportar" data-t>Baixar CSV</button>
+    </div>
+  </div>
+  <button type="button" id="copiar" data-t>Copiar para o site</button> <span id="copiado" role="status"></span>
+  <ul id="lista"></ul>
+  <p class="privacidade" data-t>Quando você pede uma tradução, o texto selecionado vai para o Google Tradutor e a palavra para o Wiktionary. Com “Ajudar a escrever” ligado, o que você digita em caixas de texto (menos senha e e-mail) também vai para o Google Tradutor. O Urban Dictionary só é consultado se você tocar no botão dele. As palavras guardadas ficam neste navegador; elas só vão para o seu Caderno de russo se você levar.</p>
+</main>
+<script src="ui.js"></script>
+<script src="ru.js"></script>
+<script src="dicionario.js"></script>
+<script src="curso.js"></script>
+<script src="card.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Lupa: tradutor de estudo",
+  "version": "1.11.1",
+  "description": "Traduz e explica russo, inglês e espanhol, com significado, forma da palavra e gírias.",
+  "permissions": ["storage", "contextMenus", "alarms"],
+  "host_permissions": ["https://translate.googleapis.com/*", "https://en.wiktionary.org/*", "https://api.urbandictionary.com/*"],
+  "background": { "service_worker": "sw.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Lupa" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["ui.js", "ru.js", "dicionario.js", "curso.js", "card.js", "content.js", "escrever.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://claude.ai/*", "https://*.claudeusercontent.com/*", "https://*.github.io/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["ru.js", "ponte.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

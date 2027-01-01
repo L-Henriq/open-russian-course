@@ -1,0 +1,33 @@
+:root{--papel:#fcfcf7;--grade:#dbe7f2;--tinta:#1f3a8a;--professor:#bd2b22;--capa:#2f6b55;--grafite:#23262b;--fraco:#5d6470}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:400px;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--grafite);background:var(--papel)}
+header{background:var(--capa);color:#fff;padding:14px 16px 16px}
+.topo-popup{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#linguas{display:flex;gap:4px}
+#linguas button{padding:1px 7px;font-size:11px;font-weight:600}
+#linguas button[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+h1{font:700 24px Cambria,Georgia,serif}
+h1 span{font-weight:400;font-style:italic;opacity:.8;font-size:18px;margin-left:6px}
+form{display:flex;gap:8px;margin-top:10px}
+input#texto{flex:1;min-width:0;border:0;border-radius:6px;padding:8px 10px;font:inherit;background:#fff;color:var(--grafite)}
+button{font:inherit;cursor:pointer;border:1px solid #b9c8c1;background:#fff;color:var(--grafite);border-radius:6px;padding:6px 10px}
+button:hover{border-color:var(--tinta)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+header button:focus-visible,header input:focus-visible{outline-color:#fff}
+#resultado:not(:empty){padding:12px}
+#resultado .lupa{width:100%;max-width:100%;max-height:360px;box-shadow:none}
+main{padding:12px 16px 14px 48px;background-image:linear-gradient(90deg,transparent 35px,#e9938d 35px,#e9938d 36.5px,transparent 36.5px),linear-gradient(var(--grade) 1px,transparent 1px),linear-gradient(90deg,var(--grade) 1px,transparent 1px);background-size:100% 100%,18px 18px,18px 18px}
+.opcao{display:flex;gap:8px;align-items:flex-start}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 6px}
+h2{font-size:15px}
+h2 span{color:var(--fraco);font-weight:400}
+#treinar[aria-pressed="true"]{background:var(--professor);border-color:var(--professor);color:#fff}
+#lista{list-style:none;max-height:230px;overflow:auto}
+#lista li{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--grade);padding:6px 0}
+#lista .ru{font:18px Cambria,Georgia,serif;color:var(--tinta);flex:1;min-width:0;overflow-wrap:anywhere}
+#lista .pt{flex:1;min-width:0}
+#lista .escondida{text-align:left;border-style:dashed;color:var(--professor)}
+#lista .vazio{border:0;color:var(--fraco)}
+.privacidade{font-size:11px;color:var(--fraco);margin-top:12px}
+#lista .ru small{display:block;font:12px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--fraco)}
+#copiado{font-size:12px;color:var(--capa)}

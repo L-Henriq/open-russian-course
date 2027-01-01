@@ -1,0 +1,66 @@
+LUPA: tradutor de estudo (russo, inglês, espanhol)
+==================================================
+
+JÁ TINHA INSTALADO A VERSÃO ANTERIOR? Extraia este zip por cima da pasta antiga, abra
+brave://extensions, clique na seta de recarregar da Lupa e aperte F5 nas abas.
+
+ATUALIZAR (a partir da 1.11.0, sem baixar nem adicionar de novo)
+- Windows: dê dois cliques em update.bat, dentro da pasta da Lupa. Em até um minuto ela se recarrega sozinha.
+  Depois aperte F5 nas abas que já estavam abertas.
+- Quer que rode sozinho toda vez que ligar o PC? Dois cliques em update-auto-on.bat (desliga: update-auto-off.bat).
+- Mac/Linux: rode  sh update.sh  dentro da pasta.
+- A atualização vem do repositório público no GitHub; enquanto ele for privado, não funciona.
+
+INSTALAR (Brave ou Chrome, uns 2 minutos)
+1. Baixe lupa-russo.zip, clique nele com o botão direito e escolha "Extrair tudo".
+   Deixe a pasta "lupa-russo" num lugar fixo (ex.: Documentos). Se apagar, a extensão some.
+2. No Brave, escreva na barra de endereço:  brave://extensions   (no Chrome: chrome://extensions)
+3. Ligue o "Modo do desenvolvedor" (em espanhol: "Modo de desarrollador"), no canto de cima à direita.
+4. Clique em "Carregar sem compactação" ("Cargar descomprimida") e escolha a pasta que tem o
+   arquivo manifest.json dentro.
+5. Aperte F5 nas abas que já estavam abertas. Se quiser, fixe o ícone Я pelo botão de quebra-cabeça.
+
+USAR
+- Selecione uma palavra ou frase curta em russo: o cartão abre sozinho.
+- Selecione em português, inglês ou espanhol: aparece a bolinha "Я"; clique nela.
+  Inglês e espanhol viram português. Português vira russo (ou inglês ou espanhol, você escolhe).
+  Se ela errar a língua, corrija em "O texto é:".
+- Gíria: a seção "Gíria e uso informal" vem do Wiktionary. Em inglês e espanhol há também o
+  botão "Ver gíria no Urban Dictionary".
+- PDF: selecione, clique com o botão direito e escolha "Traduzir com a Lupa".
+- Numa frase, toque em cada palavra para ver a explicação.
+- Esc ou um clique fora fecha.
+- Clique no ícone da extensão para digitar uma palavra, ver as palavras vistas, treinar ou baixar o CSV.
+- Para a extensão não abrir sozinha, desmarque a opção na janelinha.
+
+PALAVRAS QUE JÁ VI
+- No cartão, "Guardar nas palavras vistas" guarda a palavra ou frase, o significado, a forma e a
+  frase onde você a viu.
+- Para levar ao site: no Caderno de russo, abra "Palavras que já vi" e clique em "Trazer da Lupa".
+  Se nada vier, clique no ícone da extensão, "Copiar para o site", cole na caixa lá embaixo e
+  toque em "Adicionar".
+
+PRIVACIDADE
+- Quando o cartão abre (ou você clica na bolinha, ou usa o botão direito), o texto selecionado vai
+  para o Google Tradutor, e a palavra ou expressão curta para o Wiktionary.
+- Para o Urban Dictionary, só quando você toca no botão dele. Fora disso, nada sai do computador.
+- Com a abertura automática ligada, isso vale para todo texto russo curto que você selecionar,
+  menos em caixas de texto.
+- As palavras guardadas ficam no navegador. Se remover a extensão, são apagadas: leve para o
+  Caderno ou baixe o CSV antes.
+
+AJUDAR A ESCREVER
+- Ligue no ícone da Lupa ("Ajudar a escrever") e recarregue a página. Digite em português numa caixa de texto e pare um instante:
+  o russo aparece acima da caixa e cada palavra digitada ganha um traço da mesma cor. o botão RU/EN/ES troca a língua, "Copiar" copia a tradução, "Salvar" guarda a frase (no Caderno, clique em "Trazer da Lupa"), "Por quê?" explica; Esc esconde. Seu texto não é alterado.
+- Com isso ligado, o que você digita vai para o Google Tradutor. Senha e e-mail ficam de fora. Desligue quando não estiver treinando.
+
+LIMITES
+- As cores que ligam português e russo são uma aproximação: quando não dá para ter certeza, a palavra fica sem cor.
+- A explicação escrita à mão é só de russo. Em inglês e espanhol ela mostra a forma da palavra.
+- Gíria e expressão só aparecem se estiverem nas wikis. O Urban Dictionary é escrito por usuários.
+- Ela não explica por que uma frase inteira foi montada daquele jeito.
+- Numa palavra que pode ter duas formas, ele mostra as duas: quem decide é a frase.
+- O cartão não abre em PDF (use o botão direito) nem em páginas internas (brave://...).
+- O som usa a voz do Windows quando existe. Se faltar a voz russa, o áudio vem do Google pela internet (não precisa instalar nada).
+- O Google usado aqui é o endereço gratuito, sem garantia: às vezes ele recusa por alguns minutos.
+- As palavras das lições do curso entram como estavam em 01/01/2027.
