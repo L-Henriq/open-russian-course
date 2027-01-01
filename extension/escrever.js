@@ -53,15 +53,7 @@
   const R = g.LupaRu;
   const t = (s) => (g.LupaUI ? g.LupaUI.t(s) : s);
   let ligado = false, host = null, raiz = null, campo = null, relogio = 0, vez = 0, dispensado = null, ultimo = "", res = null;
-  // Língua para a qual traduz (a mesma escolha do cartão da Lupa).
-  const LINGUAS = ["ru", "en", "es"];
-  let alvo = "ru";
-  chrome.storage.local.get("alvo").then((r) => { if (LINGUAS.includes(r.alvo)) alvo = r.alvo; });
-  chrome.storage.onChanged.addListener((m) => {
-    if (!m.alvo || !LINGUAS.includes(m.alvo.newValue) || m.alvo.newValue === alvo) return;
-    alvo = m.alvo.newValue; vez++; ultimo = ""; res = null;
-    if (host) traduzirAgora();
-  });
+  const alvo = "ru"; // o foco é o russo
   chrome.storage.local.get("escrever").then((r) => { ligado = r.escrever === true; });
   chrome.storage.onChanged.addListener((m) => { if (m.escrever) { ligado = m.escrever.newValue === true; if (!ligado) fechar(); } });
 
@@ -228,13 +220,9 @@
     const linha = no("div", "all:initial;position:fixed;display:flex;flex-wrap:wrap;gap:0 6px;box-sizing:border-box;max-width:min(720px,calc(100vw - 16px));max-height:40vh;overflow:hidden;padding:2px 8px;border-radius:7px;background:#fcfcf7;border:1px solid #b9c8c1;box-shadow:0 3px 10px rgba(20,40,30,.2);font:600 16px/1.35 Cambria,Georgia,serif;pointer-events:none");
     linha.lang = res.lingua;
     res.a.ru.forEach((r) => linha.append(no("span", `color:${r.cor || "#23262b"}`, r.t)));
-    const { pt, ru, lingua, origem } = res;
+    const { pt, ru, lingua } = res;
     const botoes = no("span", "display:inline-flex;gap:4px;align-self:center;margin-left:2px");
-    botoes.append(botao(lingua.toUpperCase(), t("Trocar a língua (russo, inglês, espanhol)"), () => {
-      let i = LINGUAS.indexOf(lingua);
-      do i = (i + 1) % 3; while (LINGUAS[i] === origem);
-      chrome.storage.local.set({ alvo: LINGUAS[i] });
-    }), botao(t("Copiar"), t("Copiar a tradução"), (b) => copiar(ru, b)), botao(t("Salvar"), t("Salvar no Caderno"), (b) => salvar(pt, ru, lingua, b)), botao(t("Por quê?"), t("Explicar as palavras e o sentido"), () => explicar(pt, ru, lingua)));
+    botoes.append(botao(t("Copiar"), t("Copiar a tradução"), (b) => copiar(ru, b)), botao(t("Salvar"), t("Salvar no Caderno"), (b) => salvar(pt, ru, lingua, b)), botao(t("Por quê?"), t("Explicar as palavras e o sentido"), () => explicar(pt, ru, lingua)));
     linha.append(botoes);
     raiz.replaceChildren(linha, ...tracos);
     const c = campo.getBoundingClientRect(), h = linha.offsetHeight, l = linha.offsetWidth;
@@ -255,20 +243,19 @@
     const frase = ultimaFrase(ler(campo).texto).frase.replace(/[\u200b\ufeff]/g, "").replace(/https?:\S+|\S+@\S+\.\S+/g, " ").replace(/[^\S\n]+/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();
     if (frase === ultimo) return desenhar();
     if (!/\p{L}/u.test(frase) || frase.startsWith("/")) return fechar();
-    const russas = alvo === "ru" ? (frase.match(/[а-яё]/gi) || []).length : 0;
+    const russas = (frase.match(/[а-яё]/gi) || []).length;
     if (russas > (frase.match(/[a-zà-ú]/gi) || []).length) return fechar();
     ultimo = frase;
     if (!res) avisar(t("Traduzindo…"));
     const minha = ++vez;
-    // Reconhece a língua aqui mesmo quando dá; senão o Google diz. Se for a mesma da tradução, mostra em russo.
-    let origem = F().origemDe(frase), lingua = origem && origem === alvo ? "ru" : alvo;
+    // Reconhece a língua aqui mesmo quando dá; senão o Google diz.
+    let origem = F().origemDe(frase), lingua = alvo;
     const pedirTexto = async (texto, de, para) => R.lerTraducao(await pedir({ tipo: "traduzir", texto, de, para }));
     try {
       const ru = await traduzirTexto(frase, async (texto) => {
         let r = await pedirTexto(texto, origem || "auto", lingua);
         if (!origem) {
           origem = { en: "en", es: "es", ca: "es" }[r.idioma] || "pt";
-          if (origem === lingua) { lingua = "ru"; r = await pedirTexto(texto, origem, lingua); }
         }
         return r.texto;
       }, () => lingua, origem);
