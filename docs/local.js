@@ -45,7 +45,7 @@
 
   /* ---------- providers ---------- */
   async function http(url, headers, body) {
-    const r = await fetch(url, body ? { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) } : { headers });
+    const r = await fetch(url, { referrerPolicy: "strict-origin-when-cross-origin", ...(body ? { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) } : { headers }) });
     let data = null;
     try { data = await r.json(); } catch (e) {}
     if (!r.ok) { const err = new Error((data && data.error && data.error.message) || "HTTP " + r.status); err.status = r.status; throw err; }

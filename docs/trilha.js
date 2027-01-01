@@ -139,6 +139,7 @@
       `<div class="partes">${etapas.map(([nome], i) => `<button type="button" data-t="etapa" data-n="${i}" aria-pressed="${i === et}"><em translate="no">${i + 1}</em><span>${nome}</span></button>`).join("")}</div>
        <section>${etapas[et][2](e)}</section>
        <div class="linha passos">${et ? `<button class="bt" type="button" data-t="etapa" data-n="${et - 1}">${L("← Voltar", "← Back")}</button>` : "<span></span>"}${et < etapas.length - 1 ? `<button class="bt cheio" type="button" data-t="etapa" data-n="${et + 1}">${L("Próxima parte →", "Next part →")}</button>` : ""}</div>`);
+    sonorizar(tela.querySelector(".av section"));
   };
 
   const pararMic = () => { if (ouvindo === "ditado") ditado.stop(); else if (ouvindo) ouvindo.stop(); };

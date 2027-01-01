@@ -87,6 +87,7 @@ Forked the project? Change `REPO=` at the top of `update.bat` and `update.sh`. K
 - **Urban Dictionary** is contacted only when you press its button.
 - Saved words stay in your browser.
 - The website loads fonts from Google Fonts, and video links open YouTube.
+- The sound buttons use the Russian voice of your device. **If it has none, the website plays one from Google Translate, so the text you play is sent to Google.** That voice address is unofficial too and may stop working.
 - The Google Translate address used is a free, unofficial one with no guarantee; it may refuse requests for a while.
 
 ## Please know before you rely on it
