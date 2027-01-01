@@ -14,7 +14,7 @@
   };
 
   const TEXT = {
-    en: { open: "AI & backup", title: "AI and backup", intro: "Lessons, cards, quizzes and audio work without any AI. Explanations, free conversation, writing correction, new activities and EN/ES translation of the screen need one.",
+    en: { open: "AI & backup", title: "AI and backup", intro: "Lessons, cards, quizzes and audio work without any AI. Explanations, free conversation, writing correction, new activities and Spanish translation of the screen need one.",
       mode: "Which AI", off: "None", manual: "No key: I copy the prompt into my own chat and paste the answer back", custom: "Other, OpenAI-compatible (Ollama, LM Studio, OpenRouter…)",
       base: "Base URL", key: "API key", keyWarn: "Your key is stored in this browser only. Any page on the same web address (for GitHub Pages, all pages of that account) could read it. Use a key with a low spending limit, and do not type it on a shared computer. API use is billed by the provider.",
       remember: "Remember the key on this device", load: "Load models", model: "Model", save: "Save and reload", close: "Close",
@@ -22,7 +22,7 @@
       backup: "Backup", backupHelp: "Your progress and saved words live in this browser. Download a file to keep them or move them to another device.", down: "Download backup", up: "Restore backup", badFile: "That file is not a backup from this app.",
       step1: "1. Copy this prompt and paste it into your AI (Claude, ChatGPT, Gemini…).", copy: "Copy prompt", copied: "Copied ✓", step2: "2. Paste the whole answer here.", use: "Use the answer", cancel: "Cancel", badAnswer: "I could not read that answer. It has to include the {…} block.",
       badKey: "The provider rejected the key. Check it in AI & backup.", busy: "The provider is limiting requests, or the quota ran out.", failed: "The AI did not answer: ", needApi: "Translating the screen needs an API key (AI & backup)." },
-    pt: { open: "IA e cópia", title: "IA e cópia de segurança", intro: "Lições, cartões, testes e áudio funcionam sem IA. Explicações, conversa livre, correção de escrita, atividades novas e a tradução da tela para EN/ES precisam de uma.",
+    pt: { open: "IA e cópia", title: "IA e cópia de segurança", intro: "Lições, cartões, testes e áudio funcionam sem IA. Explicações, conversa livre, correção de escrita, atividades novas e a tradução da tela para espanhol precisam de uma.",
       mode: "Qual IA", off: "Nenhuma", manual: "Sem chave: eu copio o pedido para o meu chat e colo a resposta", custom: "Outra, compatível com OpenAI (Ollama, LM Studio, OpenRouter…)",
       base: "Endereço da API", key: "Chave da API", keyWarn: "A chave fica guardada só neste navegador. Qualquer página do mesmo endereço (no GitHub Pages, todas as páginas daquela conta) consegue lê-la. Use uma chave com limite de gasto baixo e não digite em computador compartilhado. O uso da API é cobrado pelo provedor.",
       remember: "Lembrar a chave neste aparelho", load: "Carregar modelos", model: "Modelo", save: "Salvar e recarregar", close: "Fechar",
@@ -39,9 +39,9 @@
       step1: "1. Copia este pedido y pégalo en tu IA (Claude, ChatGPT, Gemini…).", copy: "Copiar pedido", copied: "Copiado ✓", step2: "2. Pega aquí la respuesta entera.", use: "Usar la respuesta", cancel: "Cancelar", badAnswer: "No pude leer esa respuesta. Tiene que incluir el bloque {…}.",
       badKey: "El proveedor rechazó la clave. Revísala en IA y copia.", busy: "El proveedor está limitando los pedidos, o se acabó el saldo.", failed: "La IA no respondió: ", needApi: "Traducir la pantalla necesita una clave de API (IA y copia)." },
   };
-  const lang = () => { try { const v = localStorage.getItem("caderno-idioma"); if (TEXT[v]) return v; } catch (e) {} return "pt"; };
-  /* The settings follow the page language; a first visit with an English or Spanish browser gets that language here. */
-  const L = () => { try { if (!localStorage.getItem("caderno-idioma")) { const n = (navigator.language || "").slice(0, 2); if (n === "en" || n === "es") return TEXT[n]; if (n !== "pt") return TEXT.en; } } catch (e) {} return TEXT[lang()]; };
+  const lang = () => { try { const v = localStorage.getItem("caderno-idioma"); if (TEXT[v]) return v; } catch (e) {} return "en"; };
+  /* The settings follow the page language (English unless the visitor picked another). */
+  const L = () => TEXT[lang()];
 
   /* ---------- providers ---------- */
   async function http(url, headers, body) {
@@ -247,6 +247,6 @@
   document.querySelector(".idiomas").addEventListener("click", e => {
     const b = e.target.closest("[data-idioma]");
     if (!b) return;
-    setTimeout(() => { button.textContent = "⚙ " + L().open; if (b.dataset.idioma !== "pt" && (!ai || ai.manual)) toast(L().needApi); }, 0);
+    setTimeout(() => { button.textContent = "⚙ " + L().open; if (b.dataset.idioma === "es" && (!ai || ai.manual)) toast(L().needApi); }, 0);
   });
 })();

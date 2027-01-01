@@ -2,7 +2,7 @@
 
 A free, open-source Russian course that runs in the browser, and a small browser extension (**Lupa**) that translates and explains words on any page.
 
-> **Who it is for:** the lessons and most of the interface are written in **Portuguese (Brazil)**, for Portuguese speakers learning Russian. With your own AI connected, the EN / ES buttons translate the screen. This documentation is in English.
+> **Languages:** the website opens in **English**, with Portuguese (Brazil) one tap away. The 500 Adventure lessons and the Lupa extension are **still in Portuguese**. With your own AI connected, the ES button translates the screen.
 
 ## What is inside
 
