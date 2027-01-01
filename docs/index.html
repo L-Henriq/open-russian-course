@@ -63,6 +63,9 @@ aside p{font-size:13px;color:var(--tinta2);padding:6px 12px;margin:0}
 .faixa::before{content:"";position:absolute;top:0;bottom:0;left:clamp(34px,5vw,52px);width:2px;background:var(--margem)}
 .letras{display:flex;flex-wrap:wrap;gap:6px 10px}
 .letra{background:none;border:0;padding:0 8px;border-radius:8px;text-align:center;line-height:1.1;min-width:64px}
+.letra .ouvir{display:flex;justify-content:center;align-items:center;width:34px;height:28px;margin:6px auto 0;border:1px solid color-mix(in srgb,var(--caneta) 45%,transparent);border-radius:999px;color:var(--caneta)}
+.letra .ouvir svg{width:17px;height:17px}
+.sem-audio .letra .ouvir{display:none}
 .letra:hover{background:color-mix(in srgb,var(--caneta) 12%,transparent)}
 .letra strong{display:block;font:700 36px/1.3 var(--titulo)}
 .letra span{display:block;font:400 30px/1.2 var(--mao);color:var(--caneta)}
@@ -90,6 +93,7 @@ blockquote p{margin:4px 0}
 .som:hover{background:var(--marca)}
 .som svg{width:16px;height:16px}
 li .som,p .som{width:28px;height:28px;margin-left:8px}
+td .som{margin-left:10px}
 .sem-audio .som{display:none}
 .bt{border:1px solid var(--pauta);background:var(--folha);border-radius:999px;padding:9px 18px;font-weight:600}
 .bt:hover{background:var(--marca)}
@@ -527,10 +531,11 @@ function cliqueAtividade(b) {
 }
 let lado = "", ladoDe = "";
 let parte = 0, parteDe = "";
+const somDaLetra = (x, m) => { const som = !m || "ьъ".includes(m) ? "" : m === "й" ? "ай" : "аеёиоуыэюя".includes(m) ? m : m + "а"; return [som, x.ex].filter(Boolean).join(". "); };
 function telaLicao(tela, l) {
   const feita = ler(l.id, "feita")?.v;
   const faixa = l.letras.length
-    ? `<div class="letras">${l.letras.map(x => { const [M, m] = x.letra.split(" "); return `<button class="letra" type="button" data-fala="${esc(x.ex || m)}" title="${esc(x.nota || L("Ouvir ", "Listen to ") + x.ex)}"><strong lang="ru">${esc(x.letra)}</strong><span lang="ru">${esc((M || "") + (m || ""))}</span><small>${esc(x.som.split(",")[0])}</small></button>`; }).join("")}</div>`
+    ? `<div class="letras">${l.letras.map(x => { const [M, m] = x.letra.split(" "); return `<button class="letra" type="button" data-fala="${esc(somDaLetra(x, m))}" title="${esc(x.nota || L("Ouvir o som", "Hear the sound"))}" aria-label="${L("Ouvir o som de", "Hear the sound of")} ${esc(x.letra)}"><strong lang="ru">${esc(x.letra)}</strong><span lang="ru">${esc((M || "") + (m || ""))}</span><small>${esc(x.som.split(",")[0])}</small><i class="ouvir">${ICONE}</i></button>`; }).join("")}</div>`
     : `<div class="mostra">${l.palavras.slice(0, 3).map(w => `<div class="dupla"><span class="forma" lang="ru">${esc(w.ru)}</span><span class="cursiva" lang="ru">${esc(semAcento(w.ru))}</span></div>`).join("")}</div><p class="legenda">${L("Em cima, a letra de forma. Embaixo, a mesma palavra em letra cursiva.", "Top: printed letters. Bottom: the same word in cursive.")}</p>`;
   if (ladoDe !== l.id) { ladoDe = l.id; lado = l.nivel; }
   const doLado = D.licoes.filter(x => x.nivel === lado).sort((a, b) => a.id.localeCompare(b.id));
@@ -573,8 +578,11 @@ function telaLicao(tela, l) {
 /* põe um botão de áudio em cada frase em russo das listas e do diálogo */
 function sonorizar(m) {
   /* só nas seções de estudo */
-  m.querySelectorAll("li, blockquote p, td:first-child, .leitura p").forEach(el => {
+  m.querySelectorAll("li, blockquote p, td, .leitura p").forEach(el => {
     const t = el.textContent.split(/=|→/)[0].replace(/^\s*—\s*/, "").trim();
+    /* célula de letra ("А а"): toca o som da letra, não o nome */
+    const letra = el.tagName === "TD" && t.match(/^[А-ЯЁ]\s?([а-яё])$/);
+    if (letra) { const som = somDaLetra({}, letra[1]); if (som) el.insertAdjacentHTML("beforeend", " " + botaoSom(som)); return; }
     if (/^[А-Яа-яЁё\u0301\s,.:;?!«»—-]+$/.test(t) && /[А-Яа-яЁё]{2}/.test(t)) el.insertAdjacentHTML("beforeend", botaoSom(t));
   });
 }
