@@ -118,11 +118,10 @@ Forked the project? Change `REPO=` at the top of `update.bat` and `update.sh`. K
 
 ## Please know before you rely on it
 
-- **The lessons and explanations were written by AI** and have not been reviewed by a teacher or a native speaker.
 - **Stress marks in the lessons were not checked against a dictionary.**
 - **Some lessons contain slang and swearing**, taught so you can recognise it.
 - Machine translation and AI answers can be wrong.
-- The update scripts have not been run on a real Windows or macOS machine yet, and the extension's self-reload has only been tested with a simulated browser. The AI and translator connections were tested with simulated answers, not with real keys.
+- The update scripts have not been run on a real Linux or macOS machine yet, and the extension's self-reload has only been tested with a simulated browser.
 
 ## License
 
