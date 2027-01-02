@@ -1,8 +1,15 @@
 // Só este arquivo fala com a internet, e só quando a extensão pede uma tradução.
+importScripts("memoria.js", "motores.js");
 const cache = new Map();
+
+// Guarda as respostas até o navegador fechar, para não repetir pedidos quando o Chrome adormece a extensão.
+const guardado = async (url) => { try { return (await chrome.storage.session.get(url))[url]; } catch { return undefined; } };
+const guardar = async (url, dados) => { try { await chrome.storage.session.set({ [url]: dados }); } catch { try { await chrome.storage.session.clear(); } catch {} } };
 
 async function buscar(url, opcoes) {
   if (cache.has(url)) return cache.get(url);
+  const antes = await guardado(url);
+  if (antes !== undefined) return antes;
   const controle = new AbortController();
   const relogio = setTimeout(() => controle.abort(), 12000);
   try {
@@ -12,6 +19,7 @@ async function buscar(url, opcoes) {
     const dados = await r.json();
     if (cache.size > 300) cache.delete(cache.keys().next().value);
     cache.set(url, dados);
+    await guardar(url, dados);
     return dados;
   } finally {
     clearTimeout(relogio);
@@ -39,11 +47,52 @@ async function voz(texto, lingua) {
   return saida;
 }
 
+// Google sem chave, com o caminho reserva.
+async function google1(texto, de, para) {
+  const p = new URLSearchParams({ client: "gtx", sl: de, tl: para, hl: "pt-BR", q: texto });
+  try {
+    return await buscar("https://translate.googleapis.com/translate_a/single?dt=t&dt=bd&" + p);
+  } catch (erro) {
+    // Caminho reserva do Google: traduz, mas sem a lista de outros sentidos.
+    try {
+      const d = await buscar("https://translate.googleapis.com/translate_a/t?" + new URLSearchParams({ client: "dict-chrome-ex", sl: de, tl: para, q: texto }));
+      const um = Array.isArray(d) ? d[0] : null;
+      const saida = Array.isArray(um) ? um[0] : um;
+      if (typeof saida !== "string") throw erro;
+      return [[[saida, texto]], null, Array.isArray(um) ? um[1] : de];
+    } catch {
+      throw erro;
+    }
+  }
+}
+
 async function atender(msg) {
   if (msg.tipo === "voz" && ["ru", "en", "es"].includes(msg.lingua)) return voz(msg.texto, msg.lingua);
+  if (msg.tipo === "testar") return globalThis.LupaMotores.testar(msg.motor);
+  if (msg.tipo === "opcoes") {
+    const texto = String(msg.texto).slice(0, 1500), de = msg.de || "auto";
+    const [chaves, google] = await Promise.all([globalThis.LupaMotores.todos(texto, de, "ru"), google1(texto, de, "ru").then((d) => [{ motor: "Google", texto: (d[0] || []).map((s) => s[0] || "").join("").trim() }], () => [])]);
+    return [...chaves, ...google];
+  }
   if (msg.tipo === "traduzir") {
-    const p = new URLSearchParams({ client: "gtx", sl: msg.de, tl: msg.para, hl: "pt-BR", q: String(msg.texto).slice(0, 3000) });
-    return buscar("https://translate.googleapis.com/translate_a/single?dt=t&dt=bd&" + p);
+    const texto = String(msg.texto).slice(0, 3000);
+    // Para o russo (e frase russa solta): primeiro a memória, depois os tradutores com chave, e o Google por último.
+    if (msg.para === "ru" || (msg.de === "ru" && !texto.includes("\n") && /\s/.test(texto.trim()))) {
+      const lembrado = msg.para === "ru" ? await globalThis.LupaMemoria.achar(texto) : null;
+      if (lembrado) return [[[lembrado.ru, texto]], null, lembrado.de || msg.de, "sua memória"];
+      const meu = await globalThis.LupaMotores.traduzir(texto, msg.de, msg.para, msg.escrevendo);
+      if (meu) {
+        // Palavra solta: a lista de outros sentidos continua vindo do Google.
+        const outros = /\s/.test(texto.trim()) ? null : await google1(texto, msg.de, msg.para).then((d) => d[1], () => null);
+        return [[[meu.texto, texto]], outros, meu.idioma || msg.de, meu.motor];
+      }
+    }
+    try { return await google1(texto, msg.de, msg.para); }
+    catch (e) {
+      const velha = msg.para === "ru" ? await globalThis.LupaMemoria.achar(texto, true) : null;
+      if (velha) return [[[velha.ru, texto]], null, velha.de || msg.de, "sua memória"];
+      throw e;
+    }
   }
   if (msg.tipo === "dicionario") {
     const p = new URLSearchParams({ action: "parse", page: msg.palavra, prop: "text", format: "json", formatversion: "2", redirects: "1", origin: "*" });

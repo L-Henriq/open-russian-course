@@ -4,6 +4,14 @@ A free, open-source Russian course that runs in the browser, and a small browser
 
 > **Languages:** the website opens in **English**, with Portuguese (Brazil) one tap away. The 500 Adventure lessons and the Lupa extension are **still in Portuguese**. With your own AI connected, the ES button translates the screen.
 
+## What is new (Lupa 1.16.1 and the website)
+
+- **Colours in any sentence:** each word you wrote takes the colour of its Russian partner. A solid line is a match by meaning; a dashed line is a guess by position and can be wrong.
+- **Your own translator key (optional):** there is now a field for a Gemini, DeepL or Microsoft key. No key is included. Without one, Lupa keeps using Google Translate.
+- **Translation memory:** every translation is saved in your browser, and the ones you approve or correct come first next time. It starts empty.
+- **Better Russian:** more natural slang and expressions, commas, « », — and ё.
+- **Website:** the Rules page now has 56 rules in 9 topics, with search.
+
 ## What is inside
 
 | Folder | What it is |
@@ -14,7 +22,7 @@ A free, open-source Russian course that runs in the browser, and a small browser
 **The website has:**
 
 - 500 short "Adventure" lessons, A0 to B2, set as scenes in Saint Petersburg (dialogue, explanation, listening, quiz, conversation, writing task).
-- A few longer course lessons, a study plan up to B1, a level test and a quick grammar guide.
+- A few longer course lessons, a study plan up to B1, a level test and a grammar guide with 56 rules by topic.
 - Flashcards with spaced repetition, exercises with answers, 10 ready-made activities.
 - "My words": everything you save from the lessons or from Lupa.
 
@@ -57,7 +65,7 @@ Saved in your browser, on your device. Clearing site data erases it. Use **Downl
 
 ## Lupa, the browser extension
 
-Select a word or sentence on any page: Russian, English and Spanish are translated into Portuguese and explained; Portuguese is translated into Russian, English or Spanish. It can also show a translation while you type. Its popup is available in PT / EN / ES; the explanation card is in Portuguese.
+Select a word or sentence on any page: Russian, English and Spanish are translated into Portuguese and explained; Portuguese is translated into Russian, English or Spanish. It can also show a translation while you type, and it colours each of your words to match the Russian. Its popup is available in PT / EN / ES; the explanation card is in Portuguese.
 
 ### Install
 
@@ -68,6 +76,22 @@ Select a word or sentence on any page: Russian, English and Spanish are translat
 5. Reload (F5) tabs that were already open.
 
 To send saved words to the site: open **Minhas palavras** on the site and press **Trazer da Lupa**. This works on `claude.ai`, any `github.io` page and `localhost`. On another address, use *Copiar para o site* in the extension and paste.
+
+### Your own translator key (optional)
+
+Open the Lupa icon → **Ajustes: tradutores e memória** (settings, in Portuguese), paste a key in its field, press **Salvar**, then **Testar**.
+
+| Service | Key from | Notes |
+|---|---|---|
+| **Gemini** | `aistudio.google.com/apikey` | Free tier. Google may use the text sent on it to improve its products. |
+| **DeepL** | `deepl.com/pro-api` | Check its current free allowance before you sign up. |
+| **Microsoft Translator** | `azure.microsoft.com/free` | Free monthly allowance; sign-up may ask for a credit card. |
+
+Lupa tries the services you added, in the order you choose, and falls back to Google. Your key stays in your browser and is sent only to its own service. **It is never part of this repository.** While you type, your key is used too, unless you untick *Usar também enquanto digito*.
+
+### Translation memory
+
+Every translation is saved in your browser, including what you translate while typing. **Boa, lembrar** and **Corrigir** decide what comes back first; the automatic copies are used only when no translator answers. On the settings page you can delete entries, download a copy or bring one back.
 
 ### Update without reinstalling
 
@@ -83,9 +107,11 @@ Forked the project? Change `REPO=` at the top of `update.bat` and `update.sh`. K
 
 ### Privacy
 
-- The selected text goes to **Google Translate** and single words to **Wiktionary**. With writing help on, what you type in text boxes (except password and e-mail fields) also goes to Google Translate.
+- The selected text goes to **Google Translate**, or to the services whose key you added, and single words to **Wiktionary**. With writing help on, what you type in text boxes (except password and e-mail fields) is also sent to be translated.
+- **Corrigir** asks every service you added, plus Google, for another version of that sentence.
+- With a Gemini key, some translations you approved or corrected are sent along as examples.
 - **Urban Dictionary** is contacted only when you press its button.
-- Saved words stay in your browser.
+- Saved words, the translation memory and your keys stay in your browser.
 - The website loads fonts from Google Fonts, and video links open YouTube.
 - The sound buttons use the Russian voice of your device. **If it has none, the website plays one from Google Translate, so the text you play is sent to Google.** That voice address is unofficial too and may stop working.
 - The Google Translate address used is a free, unofficial one with no guarantee; it may refuse requests for a while.
@@ -96,7 +122,7 @@ Forked the project? Change `REPO=` at the top of `update.bat` and `update.sh`. K
 - **Stress marks in the lessons were not checked against a dictionary.**
 - **Some lessons contain slang and swearing**, taught so you can recognise it.
 - Machine translation and AI answers can be wrong.
-- The update scripts have not been run on a real Windows or macOS machine yet, and the extension's self-reload has only been tested with a simulated browser. The AI connections were tested with simulated answers, not with real keys.
+- The update scripts have not been run on a real Windows or macOS machine yet, and the extension's self-reload has only been tested with a simulated browser. The AI and translator connections were tested with simulated answers, not with real keys.
 
 ## License
 

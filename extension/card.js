@@ -40,6 +40,10 @@
   .redondo{border-radius:50%;width:30px;height:30px;padding:0;flex:none;font-size:16px;line-height:1}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chips button{font-family:Cambria,Georgia,serif;color:var(--tinta);font-size:16px}
+  .par0{--c:#0b7285}.par1{--c:#862e9c}.par2{--c:#a05a00}.par3{--c:#364fc7}.par4{--c:#5c940d}
+  .origem span.chute,.frase-ru span.chute{border-bottom-style:dashed}
+  .cabeca:is(.par0,.par1,.par2,.par3,.par4){color:var(--c)}
+  button:is(.par0,.par1,.par2,.par3,.par4){color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-color:var(--c);border-bottom-width:4px}
   .quem{--c:#2f6fdb}.acao{--c:#d9480f}.coisa{--c:#2b8a3e}.qualidade{--c:#8a3ec2}.dono{--c:#c2255c}.outra{--c:#6c757d}
   .frase-ru span[class],.origem span[class]{color:var(--c);border-bottom:3px solid var(--c)}
   .origem span[class]{font-weight:700}
@@ -49,6 +53,10 @@
   .legenda span{background:var(--c);border-radius:999px;padding:1px 8px}
   .rodape{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:16px}
   .rodape a,.erro a{color:var(--tinta)}
+  .corrigir .escolha{display:block;width:100%;text-align:left;margin-top:6px}
+  .corrigir .escolha small{color:var(--fraco)}
+  .corrigir .colar{display:flex;gap:6px;margin-top:8px}
+  .corrigir input{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid #b9c8c1;border-radius:6px}
   .fonte{font-size:11px;color:var(--fraco);margin-top:8px}
   .aviso{color:var(--fraco);margin-top:8px}
   .erro{margin-top:8px;padding:8px;border:1px dashed var(--professor);border-radius:6px;background:#fff}
@@ -73,6 +81,8 @@
     return r.dados;
   }
 
+  // Toda tradução mostrada fica salva sozinha, sem clique.
+  const anotar = (origem, saida, de) => { if (g.LupaMemoria && saida && saida.trim().toLowerCase() !== String(origem).trim().toLowerCase()) g.LupaMemoria.guardar(origem, saida, de, "auto"); };
   const traduzir = async (texto, de, para) => R.lerTraducao(await pedir({ tipo: "traduzir", texto, de, para }));
 
   const LINGUAS = { ru: "Russian", en: "English", es: "Spanish" };
@@ -136,16 +146,17 @@
   const secaoFala = (titulo, linhas, nota) => el("div", null, el("h3", null, titulo), el("ul", null, linhas), nota ? el("div", { class: "aviso" }, nota) : null);
   const jeitos = (fala) => fala ? secaoFala("Jeito natural de falar", fala.outros.length ? [el("li", null, "Também dá para dizer: ", el("span", { class: "ru" }, fala.outros.join(", ")))] : [], fala.nota) : null;
   const naConversa = (fala) => fala ? secaoFala("Na conversa", fala.sentidos.map((s) => el("li", null, s)), fala.nota) : null;
-
   // O texto original com a cor da palavra russa correspondente. Sem correspondência certa, fica sem cor.
   const ARTIGOS = new Set("a o os as um uma de do da the an of el la los las un".split(" "));
+  // Cada palavra russa tem a cor do seu papel; quem ainda não tem papel ganha uma cor própria, para o par aparecer.
+  const corDoPar = (p, i, classe) => classe(p) || "par" + (i % 5);
   function originalPintado(texto, palavrasRu, glosas, de, classe) {
-    const a = g.LupaEscrever.alinhar(texto, palavrasRu, glosas, de === "pt");
+    const a = g.LupaEscrever.alinhar(texto, palavrasRu, glosas, de);
     let j = 0;
     return String(texto).split(/(\p{L}[\p{L}\p{M}'-]*)/u).map((x, i) => {
       if (!(i % 2)) return x;
-      const par = a.pt[j++], cor = par && par.ru >= 0 ? classe(palavrasRu[par.ru]) : null;
-      return cor && (cor === "outra" || !ARTIGOS.has(x.toLowerCase())) ? el("span", { class: cor }, x) : x;
+      const par = a.pt[j++], cor = par && par.ru >= 0 ? corDoPar(palavrasRu[par.ru], par.ru, classe) : null;
+      return cor && (cor === "outra" || !ARTIGOS.has(x.toLowerCase())) ? el("span", { class: par.chute ? cor + " chute" : cor, title: par.chute ? "Par escolhido pela posição na frase" : null }, x) : x;
     });
   }
   const russoPintado = (texto, classe) => String(texto).split(/([\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*)/u).map((x, i) => i % 2 && classe(R.semAcento(x)) ? el("span", { class: classe(R.semAcento(x)) }, x) : x);
@@ -253,6 +264,32 @@
         el("a", { href: url, target: "_blank", rel: "noreferrer" }, "Abrir no Google Tradutor"));
     };
 
+    // ---------- memória: lembrar a tradução boa ou trocar por outra ----------
+    function memoriaBarra(ctx, ru) {
+      if (!g.LupaMemoria || !ctx.refazer) return null;
+      const aviso = el("div", { class: "aviso" }), painel = el("div", { class: "corrigir" });
+      const guardar = async (escolhida, como) => { await g.LupaMemoria.guardar(ctx.origem, escolhida, ctx.de, como); ctx.refazer(); };
+      const dela = ctx.memoria && ctx.memoria.como !== "auto"; // marcada pela pessoa, não salva sozinha
+      const botaoBoa = el("button", { type: "button", onclick: async () => { await g.LupaMemoria.guardar(ctx.origem, ru, ctx.de, "lembrada"); aviso.textContent = "Guardada. Da próxima vez vem esta."; } }, "Boa, lembrar");
+      const botaoCorrigir = el("button", { type: "button", onclick: async () => {
+        painel.replaceChildren(el("div", { class: "aviso" }, "Procurando outras versões…"));
+        let outras = [];
+        try { outras = (await pedir({ tipo: "opcoes", texto: ctx.origem, de: ctx.de })) || []; } catch {}
+        const vistas = new Set([ru.toLowerCase()]);
+        const extras = [...outras, ...((ctx.fala && ctx.fala.outros) || []).map((x) => ({ motor: "Frasário", texto: x }))]
+          .filter((x) => x.texto && !vistas.has(x.texto.toLowerCase()) && vistas.add(x.texto.toLowerCase()));
+        const campo = el("input", { type: "text", lang: "ru", placeholder: "Ou cole outra em russo", "aria-label": "Outra tradução em russo" });
+        painel.replaceChildren(...[
+          el("h3", null, extras.length ? "Toque na melhor" : "Não achei outra versão agora"),
+          ...extras.map((x) => el("button", { type: "button", class: "escolha", onclick: () => guardar(x.texto, "corrigida") }, el("span", { class: "ru" }, x.texto), el("small", null, " " + x.motor))),
+          el("div", { class: "colar" }, campo, el("button", { type: "button", onclick: () => { if (R.temCirilico(campo.value)) guardar(campo.value.trim(), "corrigida"); else campo.focus(); } }, "Guardar")),
+        ]);
+      } }, "Corrigir");
+      const esquecer = ctx.memoria ? el("button", { type: "button", onclick: async () => { await g.LupaMemoria.esquecer(ctx.origem); ctx.refazer(); } }, "Esquecer") : null;
+      return el("div", { class: "memoria" }, ctx.memoria ? el("div", { class: "aviso" }, !dela ? "Salva de uma vez anterior: os tradutores não responderam agora." : ctx.memoria.como === "corrigida" ? "Sua correção guardada." : "Tradução que você guardou.") : null,
+        el("div", { class: "rodape" }, ...[dela ? null : botaoBoa, botaoCorrigir, esquecer].filter(Boolean)), aviso, painel);
+    }
+
     // ---------- uma palavra russa ----------
     function verbete(palavra, ctx = {}) {
       const minha = ++vez;
@@ -329,6 +366,7 @@
           s.erroTrad ? erroDe(s.erroTrad, palavra, "pt") : null,
           s.trad && principal && R.chave(s.trad.texto) !== R.chave(principal) ? el("div", { class: "aviso" }, "Google: " + s.trad.texto.toLowerCase()) : null,
           ctx.fala ? jeitos(ctx.fala) : naConversa(dito),
+          ctx.origem ? memoriaBarra(ctx, palavra) : null,
           outras.length ? el("div", null, el("h3", null, "Outras formas de dizer"), el("ul", null, outras.map((t) => el("li", null, el("span", { class: "ru" }, t.termo), " (" + t.volta.join(", ") + ")")))) : null,
           porque.length ? el("div", { class: "porque" }, el("h3", null, "Por que é assim"), porque) : null,
           secao("Gíria e uso informal", s.girias),
@@ -345,7 +383,7 @@
       desenhar();
       g.LupaPapeis.colorir(palavra, (p) => dicionario(p), (mapa) => { cor = mapa.get(R.semAcento(palavra).toLowerCase()) || ""; desenhar(); }, () => minha === vez);
 
-      traduzir(palavra, "ru", "pt").then((t) => { s.trad = t; desenhar(); }, (e) => { s.erroTrad = e; desenhar(); });
+      traduzir(palavra, "ru", "pt").then((t) => { s.trad = t; if (!ctx.origem) anotar(palavra, t.texto, "ru"); desenhar(); }, (e) => { s.erroTrad = e; desenhar(); });
 
       consultarWiki(palavra, "ru").then((w) => { if (minha === vez) { Object.assign(s, w); desenhar(); } })
         .catch((e) => { s.erroDic = e; s.blocos = s.blocos || []; desenhar(); });
@@ -426,14 +464,16 @@
         const salvarBotao = el("button", { class: "principal", type: "button" }, "Guardar nas palavras vistas");
         salvarBotao.addEventListener("click", () => salvar({ ru: texto, lingua, pt: ctx.origem || traducao || "", nota: s.girias[0] ? s.girias[0].texto.slice(0, 400) : "", uso: ctx.origem ? "" : undefined }, salvarBotao));
         const abrir = (p) => lingua === "ru" ? verbete(p, { voltar, frase: texto }) : estrangeiro(p, lingua, { voltar, frase: texto });
-        const classe = (p) => papeis.get(p.toLowerCase()) || null;
-        const presentes = g.LupaPapeis.ORDEM.filter((k) => chips.some((p) => classe(p) === k));
+        const papel = (p) => papeis.get(p.toLowerCase()) || null;
+        // Com o texto original na tela, toda palavra russa ganha cor, para dar para achar o par.
+        const classe = (p) => papel(p) || (ctx.origem && lingua === "ru" ? "par" + (Math.max(0, chips.findIndex((x) => x.toLowerCase() === p.toLowerCase())) % 5) : null);
+        const presentes = g.LupaPapeis.ORDEM.filter((k) => chips.some((p) => papel(p) === k));
         corpo.replaceChildren(...[
           ctx.voltar ? el("button", { type: "button", onclick: ctx.voltar }, "Voltar") : null,
           ctx.seletor ? ctx.seletor() : null,
           el("div", { class: "topo" },
             el("div", null,
-              ctx.origem ? el("div", { class: "origem" }, originalPintado(ctx.origem, chips, glosas, ctx.de || "pt", classe)) : null,
+              ctx.origem ? el("div", { class: "origem" }, originalPintado(ctx.origem, chips, glosas, ctx.de || "pt", papel)) : null,
               el("div", { class: "frase-ru ru", lang: lingua }, lingua !== "ru" ? texto : russoPintado(texto, classe))),
             el("div", { class: "botoes" },
               el("button", { class: "redondo", type: "button", title: "Ouvir", "aria-label": "Ouvir a frase", onclick: () => falar(texto, aviso, lingua) }, "🔊"),
@@ -444,14 +484,15 @@
           !ctx.origem && !dito && !s.t && !s.erro ? el("div", { class: "aviso" }, "Traduzindo…") : null,
           s.erro && !dito ? erroDe(s.erro, texto, "pt") : null,
           ctx.fala ? jeitos(ctx.fala) : naConversa(dito),
+          ctx.origem && lingua === "ru" ? memoriaBarra(ctx, texto) : null,
           secao("Como expressão: gíria", s.girias),
           secao("Como expressão", s.sentidos),
           curta && lingua !== "ru" ? urban(texto, s, desenhar) : null,
           chips.length ? el("div", null, el("h3", null, "Toque numa palavra para entender"), el("div", { class: "chips" },
-            chips.map((p) => el("button", { type: "button", class: classe(p), title: classe(p) ? g.LupaPapeis.NOMES[classe(p)] : null, onclick: () => abrir(p) }, p))),
+            chips.map((p) => el("button", { type: "button", class: classe(p), title: papel(p) ? g.LupaPapeis.NOMES[papel(p)] : null, onclick: () => abrir(p) }, p))),
             presentes.length ? el("div", { class: "legenda" }, presentes.map((k) => el("span", { class: k }, g.LupaPapeis.NOMES[k]))) : null) : null,
           ctx.origem || dito || s.t ? el("div", { class: "rodape" }, salvarBotao) : null,
-          el("div", { class: "fonte" }, dito || ctx.fala || ctx.frasario ? "Expressão do frasário da Lupa." : "Tradução automática do Google. Ela pode errar em frases."),
+          el("div", { class: "fonte" }, ctx.memoria ? "Da sua memória de traduções." : dito || ctx.fala || ctx.frasario ? "Expressão do frasário da Lupa." : "Tradução automática: " + (ctx.motor || (s.t && s.t.motor) || "Google") + ". Pode errar em frases."),
         ].filter(Boolean));
       }
 
@@ -459,14 +500,16 @@
       // O que cada palavra russa quer dizer, para achar a par dela no texto original.
       if (lingua === "ru" && ctx.origem) {
         const unicas = Array.from(new Set(lista.filter((p) => R.temCirilico(p)))).slice(0, 40), de = ctx.de || "pt";
-        traduzir(unicas.join("\n").toLowerCase(), "ru", de).then((t) => {
-          const g2 = t.texto.split("\n").map(semPonto);
+        traduzir(unicas.join("\n").toLowerCase(), "ru", de).then(async (t) => {
+          let g2 = t.texto.split("\n").map(semPonto);
+          // Se o tradutor juntou linhas, pede palavra por palavra.
+          if (g2.length !== unicas.length) g2 = await Promise.all(unicas.map((p) => traduzir(p.toLowerCase(), "ru", de).then((x) => semPonto(x.texto), () => "")));
           if (g2.length === unicas.length) { glosas = unicas.map((p, i) => (de === "pt" && g.LupaFalas.glosa(p)) || g2[i]); desenhar(); }
         }, () => {});
       }
       // As cores chegam aos poucos, conforme o dicionário responde.
       if (lingua === "ru") g.LupaPapeis.colorir(texto, (p) => dicionario(p), (mapa) => { papeis = mapa; desenhar(); }, () => minha === vez);
-      if (!ctx.origem && !s.t) traduzir(texto, lingua, "pt").then((t) => { s.t = t; desenhar(); }, (e) => { s.erro = e; desenhar(); });
+      if (!ctx.origem && !s.t) traduzir(texto, lingua, "pt").then((t) => { s.t = t; anotar(texto, t.texto, lingua); desenhar(); }, (e) => { s.erro = e; desenhar(); });
       // Frases curtas podem ser uma expressão que está no dicionário.
       if (curta) consultarWiki(texto.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ""), lingua)
         .then((w) => { s.sentidos = w.sentidos; s.girias = w.girias; desenhar(); }, () => {});
@@ -478,7 +521,9 @@
       corpo.replaceChildren(el("div", { class: "topo" }, el("div", { class: "aviso" }, "Traduzindo…"), el("div", { class: "botoes" }, botaoFechar())));
       try {
         const F = g.LupaFalas;
-        if (!de) de = F.origemDe(texto);
+        // O que a pessoa já marcou ou corrigiu vale antes de tudo.
+        const lembrado = g.LupaMemoria ? await g.LupaMemoria.achar(texto) : null;
+        if (!de) de = (lembrado && lembrado.de) || F.origemDe(texto);
         if (!de) {
           const i = (await traduzir(texto, "auto", "ru")).idioma;
           de = ["pt", "en", "es"].includes(i) ? i : i === "gl" ? "pt" : i === "ca" ? "es" : "en";
@@ -487,15 +532,38 @@
         const idiomas = () => escolha("O texto é:", ["pt", "en", "es"], de, (k) => latino(texto, k));
         // Com expressão conhecida ou risada, monta por partes; senão, manda tudo ao Google já por extenso.
         const porPartes = F.analisar(texto, de).partes.some((p) => p.fala) || new RegExp(F.RISO.source, "iu").test(texto);
-        const t = porPartes
-          ? { texto: await F.traduzirTexto(texto, async (x) => (await traduzir(x, de, "ru")).texto, "ru", de), opcoes: [] }
+        let motor = "";
+        const pedirRu = async (x) => { const r = await traduzir(x, de, "ru"); motor = r.motor || motor; return r.texto; };
+        let t = lembrado ? { texto: lembrado.ru, opcoes: [] }
+          : porPartes
+          ? { texto: await F.traduzirTexto(texto, pedirRu, "ru", de), opcoes: [] }
           : await traduzir(F.arrumar(texto, de), de, "ru");
+        // Frase sem expressão conhecida: confere a pontuação e os sinais do russo.
+        motor = motor || t.motor || "";
+        if (!lembrado && !porPartes && R.temCirilico(t.texto)) {
+          const inteira = F.arrumar(texto, de);
+          const prontos = new Map([[inteira.trim(), t.texto]]);
+          const ru = await F.pontuar(inteira, async (x) => prontos.get(x) ?? (await traduzir(x, de, "ru")).texto);
+          t = { ...t, texto: F.tipografia(ru) };
+        }
+        // Nada veio em russo: a língua foi mal adivinhada. Deixa o Google descobrir.
+        if (!R.temCirilico(t.texto)) {
+          const outra = await traduzir(texto, "auto", "ru");
+          if (R.temCirilico(outra.texto)) {
+            t = { ...outra, texto: F.tipografia(outra.texto) };
+            if (["pt", "en", "es"].includes(outra.idioma)) de = outra.idioma;
+          }
+        }
         if (minha !== vez) return;
-        const ctx = { origem: texto, de, opcoes: t.opcoes, fala: F.explicar(texto, t.texto), seletor: idiomas };
+        const ctx = { origem: texto, de, opcoes: t.opcoes, fala: lembrado ? null : F.explicar(texto, t.texto), seletor: idiomas, motor, memoria: lembrado, refazer: () => latino(texto, de) };
+        if (!lembrado) anotar(texto, t.texto, de);
         const uma = R.palavras(texto).length === 1 && R.palavras(t.texto).length === 1;
         return uma && R.temCirilico(t.texto) ? verbete(R.limpar(t.texto), ctx) : frase(t.texto, "ru", ctx);
       } catch (e) {
         if (minha !== vez) return;
+        // Sem tradutor: vale a que foi salva sozinha da outra vez.
+        const velha = g.LupaMemoria ? await g.LupaMemoria.achar(texto, true) : null;
+        if (velha && R.temCirilico(velha.ru)) return frase(velha.ru, "ru", { origem: texto, de: de || velha.de || "pt", opcoes: [], memoria: velha, refazer: () => latino(texto, de) });
         corpo.replaceChildren(el("div", { class: "topo" }, el("div", null, texto), el("div", { class: "botoes" }, botaoFechar())), erroDe(e, texto, "pt"));
       }
     }

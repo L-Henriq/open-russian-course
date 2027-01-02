@@ -11,6 +11,27 @@ ATUALIZAR (a partir da 1.11.0, sem baixar nem adicionar de novo)
 - Mac/Linux: rode  sh update.sh  dentro da pasta.
 - A atualização vem do repositório público no GitHub; enquanto ele for privado, não funciona.
 
+NOVO NA 1.16.1
+- Cores em qualquer frase: cada palavra sua ganha a cor da palavra russa. Traço cheio é par pelo significado;
+  tracejado é par pela posição e pode estar errado.
+- Chave de tradutor própria (opcional): há um campo para a sua chave do Gemini, DeepL ou Microsoft. Nenhuma chave
+  vem junto. Sem chave, a Lupa usa o Google.
+- Memória de traduções: toda tradução fica salva no seu navegador. Ela começa vazia.
+- Gírias e expressões mais naturais, vírgulas, « », — e ё.
+
+CHAVE PRÓPRIA (opcional)
+1. Clique no ícone da Lupa > "Ajustes: tradutores e memória".
+2. Cole a sua chave no campo do serviço, clique em Salvar e depois em Testar.
+- Gemini: https://aistudio.google.com/apikey (no plano grátis o Google pode usar os textos)
+- DeepL: https://www.deepl.com/pro-api
+- Microsoft: https://azure.microsoft.com/free/ (o cadastro pode pedir cartão de crédito)
+A chave fica só no seu navegador. Nunca a cole em conversa ou arquivo.
+
+MEMÓRIA DE TRADUÇÕES
+- Toda tradução é salva sozinha, também o que você traduz enquanto digita.
+- "Boa, lembrar" e "Corrigir" valem primeiro na próxima vez. As salvas sozinhas só voltam se os tradutores falharem.
+- Em Ajustes você apaga, baixa uma cópia ou traz uma cópia.
+
 INSTALAR (Brave ou Chrome, uns 2 minutos)
 1. Baixe lupa-russo.zip, clique nele com o botão direito e escolha "Extrair tudo".
    Deixe a pasta "lupa-russo" num lugar fixo (ex.: Documentos). Se apagar, a extensão some.
@@ -42,7 +63,9 @@ PALAVRAS QUE JÁ VI
 
 PRIVACIDADE
 - Quando o cartão abre (ou você clica na bolinha, ou usa o botão direito), o texto selecionado vai
-  para o Google Tradutor, e a palavra ou expressão curta para o Wiktionary.
+  para o Google Tradutor ou para o serviço cuja chave você colocou, e a palavra ou expressão curta para o
+  Wiktionary. "Corrigir" pede outra versão a todos os serviços com chave e ao Google. Com chave do Gemini, algumas
+  traduções que você aprovou ou corrigiu vão junto como exemplo.
 - Para o Urban Dictionary, só quando você toca no botão dele. Fora disso, nada sai do computador.
 - Com a abertura automática ligada, isso vale para todo texto russo curto que você selecionar,
   menos em caixas de texto.
@@ -52,10 +75,11 @@ PRIVACIDADE
 AJUDAR A ESCREVER
 - Ligue no ícone da Lupa ("Ajudar a escrever") e recarregue a página. Digite em português numa caixa de texto e pare um instante:
   o russo aparece acima da caixa e cada palavra digitada ganha um traço da mesma cor. o botão RU/EN/ES troca a língua, "Copiar" copia a tradução, "Salvar" guarda a frase (no Caderno, clique em "Trazer da Lupa"), "Por quê?" explica; Esc esconde. Seu texto não é alterado.
-- Com isso ligado, o que você digita vai para o Google Tradutor. Senha e e-mail ficam de fora. Desligue quando não estiver treinando.
+- Com isso ligado, o que você digita vai para o Google Tradutor (ou para o serviço com chave; dá para desligar em Ajustes, em "Usar também enquanto digito"). Senha e e-mail ficam de fora. Desligue quando não estiver treinando.
 
 LIMITES
-- As cores que ligam português e russo são uma aproximação: quando não dá para ter certeza, a palavra fica sem cor.
+- As cores ligam cada palavra ao russo: traço cheio é par pelo significado; tracejado é par pela posição na frase
+  e pode estar errado. Artigos ficam sem cor.
 - A explicação escrita à mão é só de russo. Em inglês e espanhol ela mostra a forma da palavra.
 - Gíria e expressão só aparecem se estiverem nas wikis. O Urban Dictionary é escrito por usuários.
 - Ela não explica por que uma frase inteira foi montada daquele jeito.
@@ -64,3 +88,4 @@ LIMITES
 - O som usa a voz do Windows quando existe. Se faltar a voz russa, o áudio vem do Google pela internet (não precisa instalar nada).
 - O Google usado aqui é o endereço gratuito, sem garantia: às vezes ele recusa por alguns minutos.
 - As palavras das lições do curso entram como estavam em 01/01/2027.
+- Os tradutores com chave foram testados só com respostas simuladas.

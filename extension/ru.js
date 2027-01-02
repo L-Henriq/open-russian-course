@@ -100,7 +100,7 @@
         termos: (bloco[2] || []).slice(0, 5).map((e) => ({ termo: String(e[0]), volta: (e[1] || []).slice(0, 3).map(String) })),
       });
     }
-    return { texto, opcoes, idioma: (d && d[2]) || "" };
+    return { texto, opcoes, idioma: (d && d[2]) || "", motor: (d && d[3]) || "" };
   }
 
   const CLASSES = { Noun:"substantivo", Verb:"verbo", Adjective:"adjetivo", Adverb:"advérbio", Pronoun:"pronome", Preposition:"preposição", Conjunction:"conjunção", Particle:"partícula", Interjection:"interjeição", Numeral:"numeral", Determiner:"determinante", Predicative:"predicativo", "Proper noun":"nome próprio", Participle:"particípio", Phrase:"expressão" };

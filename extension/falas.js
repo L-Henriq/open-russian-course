@@ -74,10 +74,22 @@
     return null;
   }
 
+  // Escrito colado ou esticado: "fodaase", "fodase" e "foda-se" são a mesma coisa.
+  const juntar = (k) => k.replace(/ /g, "").replace(/([aiu])\1+/g, "$1");
+  const colados = {};
+  function colado(k, lingua) {
+    if (!colados[lingua]) {
+      colados[lingua] = new Map();
+      for (const [outra, lista] of indice[lingua]) if (!colados[lingua].has(juntar(outra))) colados[lingua].set(juntar(outra), lista);
+    }
+    const j = juntar(k);
+    return j.length >= 5 ? colados[lingua].get(j) || null : null;
+  }
+
   function procurar(trecho, lingua, q, inteiro, erro) {
     const k = chave(trecho, lingua);
     if (!k) return null;
-    const lista = indice[lingua].get(k) || (erro ? comErro(k, lingua) : null);
+    const lista = indice[lingua].get(k) || colado(k, lingua) || (erro ? comErro(k, lingua) : null);
     if (!lista) return null;
     const servem = lista.filter((x) => inteiro || !x.solo);
     return servem.find((x) => x.q === q) || servem[0] || null;
@@ -109,9 +121,9 @@
 
   // ---------- em que língua está ----------
   const PISTAS = {
-    pt: /(?<![\p{L}])(não|você|vc|vcs|tá|tô|pra|isso|aí|né|eu|uma|muito|mt|mto|obrigad[oa]|valeu|vlw|então|também|tbm|tudo|blz|mesmo|agora|hoje|amanhã|fazer|fazendo|quero|tenho|vou|meu|minha|com|dele|essa|esse|ele|ela|cê|uai|ôxe|oxe|nao|voce|ja|pera|peraí|volto|mds|obg|hj|agr|sdds|sla)(?![\p{L}])|ção|ões|ã|õ|lh|nh|ç/giu,
+    pt: /(?<![\p{L}])(não|você|vc|vcs|tá|tô|pra|isso|aí|né|eu|uma|muito|mt|mto|obrigad[oa]|valeu|vlw|então|também|tbm|tudo|blz|mesmo|agora|hoje|amanhã|fazer|fazendo|quero|tenho|vou|meu|minha|com|dele|essa|esse|ele|ela|cê|uai|ôxe|oxe|pessoal|galera|cara|do|da|nao|voce|ja|pera|peraí|volto|mds|obg|hj|agr|sdds|sla)(?![\p{L}])|ção|ões|ã|õ|lh|nh|ç/giu,
     es: /(?<![\p{L}])(estoy|estás|tú|usted|qué|cómo|pero|muy|gracias|hola|también|y|el|los|las|eres|tienes|tengo|vale|güey|wey|quiero|voy|hoy|mañana|ahora|esto|eso|este|esta|con|hacer|haciendo|mucho|bueno|yo|él|ella|sí)(?![\p{L}])|ñ|¿|¡/giu,
-    en: /(?<![\p{L}'’])(the|you|i|is|are|am|what|don['’]?t|i['’]?m|thanks|please|gonna|wanna|it|it['’]s|my|do|does|have|of|this|that|with|and|not|can|will|was|your|how|why|just|let['’]s|got|idk|bro)(?![\p{L}'’])/giu,
+    en: /(?<![\p{L}'’])(the|you|i|is|are|am|what|don['’]?t|i['’]?m|thanks|please|gonna|wanna|it|it['’]s|my|does|have|of|this|that|with|and|not|can|will|was|your|how|why|just|let['’]s|got|idk|bro)(?![\p{L}'’])/giu,
   };
   function pista(texto) {
     const notas = DE.map((l) => [l, (texto.match(PISTAS[l]) || []).length]).sort((a, b) => b[1] - a[1]);
@@ -131,7 +143,10 @@
     const frases = texto.split(/([.!?…]+|\n+)/);
     const so = frases.filter((x, i) => i % 2 === 0 && /\p{L}/u.test(x)).length === 1;
     for (let i = 0; i < frases.length; i += 2) {
-      const frase = frases[i].trim(), fim = (frases[i + 1] || "").replace(/\n+/g, "\n");
+      let frase = frases[i].trim(), fim = (frases[i + 1] || "").replace(/\n+/g, "\n");
+      // A vírgula ou o traço que sobra no fim (antes de uma risada, por exemplo) também é pontuação.
+      const cauda = frase.match(SOBRA);
+      if (cauda) { frase = frase.slice(0, cauda.index); fim = cauda[0].trim() + fim; }
       if (!/\p{L}/u.test(frase)) { if (partes.length) partes[partes.length - 1].sep += fim; continue; }
       const q = fim.includes("?");
       const guardar = (o, sep, qs, inteiro) => {
@@ -184,7 +199,8 @@
     t = minuscula && !NAO_BAIXAR.test(t) && !/^\p{Lu}{2}/u.test(t) ? t.replace(/\p{L}/u, (c) => c.toLowerCase()) : t.replace(/\p{L}/u, (c) => c.toUpperCase());
     if (vocativo) t += ", " + vocativo[{ ru: 0, en: 1, es: 2, pt: 3 }[destino] ?? 0];
     let sep = parte.sep || "";
-    if (q && !sep.includes("?") && !/[.!…,;:]/.test(sep)) sep = "?" + sep;
+    if (q && !sep.includes("?") && !/[.!…,;:—–]/.test(sep)) sep = "?" + sep;
+    if (/^[—–-]/.test(sep)) sep = " —" + sep.slice(1);
     return t + sep;
   }
 
@@ -211,6 +227,43 @@
       if (e === undefined) return p.replace(/([^kK\P{L}])\1{2,}/gu, "$1");
       return p[0] !== p[0].toLowerCase() ? e.charAt(0).toUpperCase() + e.slice(1) : e;
     });
+  }
+
+  // ---------- pontuação e sinais do russo ----------
+  // Vírgula, ponto e vírgula, dois-pontos ou travessão sobrando no fim de um trecho.
+  const SOBRA = /(\s*[,;:—–]+|\s+-+)\s*$/;
+  // Palavra ou dupla solta depois da vírgula, no fim: em russo a vírgula fica.
+  const SOLTAS = /^(né|tá|viu|hein|ok|beleza|blz|genial|legal|show|top|claro|sério|certo|sabe|obrigad[oa]|valeu|por favor|tchau|mano|cara|véi|amor|gente|galera|pessoal|não é|bro|man|dude|right|please|thanks|thank you|eh|vale|verdad|por favor|gracias|tío)$/iu;
+  async function pontuar(trecho, traduz) {
+    const limpo = String(trecho).trim();
+    const ponta = (limpo.match(SOBRA) || [""])[0].trim();
+    const corpo = limpo.replace(SOBRA, "");
+    let r = String(await traduz(corpo)).trim();
+    // O tradutor às vezes come a vírgula ("assim eu treino, genial"): traduz as duas partes e devolve a vírgula.
+    const m = corpo.match(/^([\s\S]*[\p{L}\p{M}])\s*,\s*([\p{L}\p{M}'’ -]+?)([.!?…]*)$/u);
+    if (m && !/[,;:—–]/.test(r) && (SOLTAS.test(m[2]) || /^\p{Lu}\p{Ll}+$/u.test(m[2]))) {
+      const a = String(await traduz(m[1])).trim().replace(/[.!?…,;:]+$/, "");
+      let b = String(await traduz(m[2] + m[3])).trim();
+      if (m[2][0] === m[2][0].toLowerCase()) b = b.replace(/\p{L}/u, (c) => c.toLowerCase());
+      if (a && b) r = a + ", " + b;
+    }
+    if (ponta) r = r.replace(/[.,;:]+$/, "") + (/^[—–-]/.test(ponta) ? " —" : ponta);
+    return r;
+  }
+
+  // Palavras em que o ё não deixa dúvida. "все/всё", "чем/чём" e parecidas ficam como vieram.
+  const COM_YO = new Map("актёр актёра актёры алё бьёт везёт вернёшь вернёшься весёлая весёлые весёлый вишнёвый включён возьмём возьмёшь воспрещён восьмёрке вошёл вперёд встаёшь выдаёт даёт даёшь дешёвка дешёвый днём дождёмся дойдёт дёшево ещё её ждём ждёт живёт живёте живёшь жильё жёлтое жёлтые жёлтый жёстко забьём завёл замёрз замётано зачёт зашёл зелёная зелёного зелёную зелёный идём идёт идёте идёшь кладём козёл костёр кошелёк лёг лёгкий лёгким лёд лёха лёхи молодёжь моё моём мёд мёда мёдом надёжный найдём найдёте нальёшь начнём начнётся начнёшь нашёл несёт несёшь неё нёс обойдётся объём отвезёт отвёз отдохнём отменён отошёл отчёт отчёта партнёр перейдём перейдёшь перекрёстка перекрёсток перенесём перенёс перерасчёт перешёл подведём подошёл пойдём пойдёт пойдёшь понесём почём пошёл поёт приведёт привезёт привёз придёт придёшь признаёт принесёт принесёшь припёрся пришлём пришёл приём пройдёт прорвёмся прошёл прощён пьём пьёшь пятёрка пятёрку пёс пётр разберёмся разведём разведённые разожжёт растёт расхлёбываем расхлёбывать ребёнка ребёнком ребёнок режиссёр репортёр самолёт своём селёдка семьёй серьёзная серьёзно серьёзный сечёшь сошёл счёт твоё твоём течёт тяжёлая тяжёлый тёлка тёмное тёмные тёмными тёплая тёплую тёплый тёте тётя удалёнка удалённой уйдёшь унёс устаёт учёба учёбе учёбу учёбы учёные учёным ушёл четвёртого четвёртом чё чёлка чёлку чёрная чёрной чёрную чёрный чёрту шёл ёлки ёлку".split(" ").map((p) => [p.replace(/ё/g, "е"), p]));
+  // Deixa o russo escrito como na Rússia: aspas «», travessão — e o ё.
+  function tipografia(texto) {
+    return String(texto)
+      .replace(/["“„]([^"“”„\n]*[а-яё][^"“”„\n]*)["”“]/giu, "«$1»")
+      .replace(/(?<=\S)[ \t]+[-–][ \t]+(?=\S)/g, (x, i, t) => (/\d[ \t]*$/.test(t.slice(0, i)) && /^\d/.test(t.slice(i + x.length)) ? x : " — "))
+      .replace(/[а-яё]+/giu, (p) => {
+        const c = COM_YO.get(p.toLowerCase());
+        if (!c) return p;
+        if (p === p.toLowerCase()) return c;
+        return p === p.toUpperCase() ? c.toUpperCase() : c.charAt(0).toUpperCase() + c.slice(1);
+      });
   }
 
   // ---------- lendo russo ----------
@@ -250,7 +303,7 @@
     const pedacos = String(texto).split(RISO);
     const saida = [];
     const doGoogle = async (trecho, de) => {
-      const r = (await traduz(arrumar(trecho.trim(), de))).trim();
+      const r = await pontuar(arrumar(trecho.trim(), de), traduz);
       const quebra = /\n\s*$/.test(trecho) ? "\n" : "";
       saida.push(() => r + quebra);
     };
@@ -268,11 +321,12 @@
         }
       }
     }
-    return saida.map((f) => f()).join(" ").replace(/ *\n */g, "\n").trim();
+    const junto = saida.map((f) => f()).join(" ").replace(/ *\n */g, "\n").trim();
+    return qual() === "ru" ? tipografia(junto) : junto;
   }
 
   // Em que língua a pessoa escreveu, ignorando as risadas.
   const origemDe = (texto) => analisar(String(texto).replace(RISO, " ")).origem;
 
-  g.LupaFalas = { traduzirTexto, origemDe, RISO, ehRiso, analisar, montar, arrumar, pista, doRusso, glosa, explicar, chave, ENTRADAS, GLOSAS };
+  g.LupaFalas = { traduzirTexto, origemDe, RISO, ehRiso, analisar, montar, arrumar, pista, doRusso, glosa, explicar, chave, pontuar, tipografia, ENTRADAS, GLOSAS };
 })(globalThis);

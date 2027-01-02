@@ -24,7 +24,7 @@ nem me fala/nem fala/nem me diga|tell me about it/I know, right|ni me digas/dím
 beleza/belezinha|alright/okay then|vale/dale|Окей/Ладно/Норм|
 fechado/fechou/combinado|deal|trato hecho/hecho|Договорились/Замётано|Замётано é bem de conversa.
 demorou/já é|sounds good|va/hecho|Давай/Замётано|Gíria: "bora, aceito".
-tô dentro|I'm in|me apunto|Я в деле/Я за|
+tô dentro|I'm in/I'm down|me apunto|Я в деле/Я за|
 tô fora|I'm out/count me out|yo paso|Я пас|
 pode ser|could be/maybe|puede ser|Может быть/Можно/Возможно|
 talvez|maybe|quizás/tal vez|Может быть/Может|
@@ -65,6 +65,37 @@ onde você tá?/cadê você?/cadê tu?/você tá onde?/tu tá onde?|where are yo
 cadê?/kd?|where is it?|¿dónde está?|Ну и где?/Где?|
 bom dia|good morning|buenos días|Доброе утро|
 boa tarde|good afternoon|buenas tardes|Добрый день|
+genial/que genial/ideia genial|that's brilliant/brilliant|qué genial|Гениально/Отлично/Супер|
+boa noite pessoal/boa noite galera/boa noite gente/boa noite a todos|good evening everyone/good evening guys|buenas noches a todos|Всем добрый вечер|Para chegar; ao se despedir para dormir é Всем спокойной ночи.
+vou chutar o balde/vou jogar tudo pro alto/chutar o balde|to hell with it all/to hell with it|voy a mandar todo a la porra|Плюну на всё/Забью на всё|Забью é gíria.
+vou enfiar o pé na jaca/enfiar o pé na jaca|I'm gonna go all out|me voy a desmadrar|Оторвусь по полной|
+tô de saco cheio/estou de saco cheio/tô cheio disso|I'm fed up/I've had enough/I'm sick of this|estoy harto/estoy harta|Мне надоело/Достало уже/Задолбало|Достало é bem informal.
+você tá me enchendo o saco/você está me enchendo o saco/você me enche o saco|you're getting on my nerves|me tienes harto/me tienes harta|Ты меня бесишь/Ты меня достал|Достал para homem, достала para mulher.
+para de encher o saco/não enche o saco/não enche/para de pegar no meu pé|stop bugging me/get off my back|deja de fastidiar/déjame en paz|Отстань/Не доставай|
+tô sem saco/tô sem paciência/sem saco nenhum|I can't be arsed|no tengo ganas de nada|Мне влом/Неохота/Лень|Мне влом é gíria.
+que vacilo/que mancada|what a screw up|qué metida de pata|Вот это косяк/Ну ты даёшь|Косяк é gíria para "erro".
+vacilei/pisei na bola/dei mancada|I screwed up/I messed up|metí la pata/la cagué|Мой косяк/Я накосячил|Накосячил para homem, накосячила para mulher.
+me deu um bolo/me deu o cano/me deixou no vácuo|stood me up|me dejó plantado/me dejó plantada|Меня кинули/Меня продинамили|Gíria.
+vou dar um jeito/eu dou um jeito|I'll figure it out/I'll work it out|ya me las arreglo|Я что-нибудь придумаю/Разберусь|
+a gente dá um jeito/a gente vê um jeito|we'll figure it out|ya veremos cómo|Что-нибудь придумаем/Разберёмся|
+é moleza/moleza/mamão com açúcar/é mamão com açúcar/é fichinha|piece of cake/it's a piece of cake|pan comido/es pan comido/está chupado|Проще простого/Раз плюнуть/Легкотня|
+tiro de letra/vou tirar de letra/isso eu tiro de letra|I've got this|lo tengo chupado|Для меня это раз плюнуть/Это я легко|
+que perrengue|what a hassle/what an ordeal|qué movida|Вот это передряга/Ну и приключение|
+deu treta/que treta|there was drama/what drama|se armó un lío/qué lío|Начались разборки/Ну и разборки|
+tô de bobeira/tô à toa/tô a toa|just hanging out|no estoy haciendo nada|Ничего не делаю/Бездельничаю|
+pelo amor de deus|for god's sake|por el amor de dios|Ради бога/Ну пожалуйста|
+não adianta chorar/agora não adianta chorar|no use crying over spilled milk|a lo hecho pecho|После драки кулаками не машут/Что сделано, то сделано|Ditado: "depois da briga não se agita o punho".
+me deu um branco/deu branco|my mind went blank|me quedé en blanco|Всё из головы вылетело|
+tô por fora/estou por fora|I'm out of the loop|no estoy al tanto|Я не в курсе|
+que cara de pau|what nerve/the audacity|qué morro/qué cara más dura|Вот наглость/Какая наглость|
+puxa saco/puxa-saco|suck up/brown noser|pelota|Подлиза|
+tô meio mal/não tô me sentindo bem|I'm under the weather/I don't feel well/under the weather|no me encuentro bien|Мне нездоровится/Что-то мне нехорошо|
+de vez em nunca|once in a blue moon|de uvas a peras/de higos a brevas|Раз в сто лет|
+custa os olhos da cara/os olhos da cara|it costs an arm and a leg/costs an arm and a leg|cuesta un ojo de la cara/un ojo de la cara|Стоит целое состояние/Бешеные деньги|
+por hoje é só/por hoje chega|let's call it a day/that's it for today/call it a day|eso es todo por hoy|На сегодня всё/На сегодня хватит|
+fazer o quê/fazer o que/fazer o quê né|oh well/it is what it is|ni modo/qué le vamos a hacer|Что поделаешь/Ничего не поделаешь|
+enche o saco/isso enche o saco|that's so annoying|qué pesado/qué coñazo|Это бесит/Как же достало|
+dá um jeito|figure something out|arréglatelas|Придумай что-нибудь|
 boa noite|good night|buenas noches|Спокойной ночи/Добрый вечер|Спокойной ночи é para ir dormir; para chegar é Добрый вечер.
 dorme bem/durma bem/bons sonhos|sleep well/sweet dreams|que duermas bien/dulces sueños|Сладких снов/Спи спокойно|
 tchau/xau/tchauzinho|bye|chao/adiós|Пока/Давай|
@@ -138,7 +169,7 @@ entendi/saquei/captei/ah tá/ata|got it|entendido/ya veo|Понял/Ясно/П�
 não entendi/não saquei/não captei|I didn't get it|no entendí|Не понял/Не догоняю|
 não tô entendendo nada/não entendi nada|I don't get any of this|no entiendo nada|Ничего не понимаю|
 entendeu?/sacou?/tá ligado?/entende?|you know?/get it?|¿me entiendes?/¿sabes?|Понимаешь?/Сечёшь?/Понял?|
-tô ligado/tô sabendo/tô ligado já|I know/I'm aware|ya sé/estoy al tanto|Я в курсе/Знаю|
+tô ligado/tô sabendo/tô ligado já/tô por dentro/estou por dentro|I know/I'm aware/I'm in the loop|ya sé/estoy al tanto|Я в курсе/Знаю|
 como assim?|what do you mean?|¿cómo que?/¿a qué te refieres?|В смысле?/Это как?|
 o quê?/hã?/hein?|what?|¿qué?/¿cómo?|Что?/Чего?/А?|
 por quê?/porque?/pq?|why?|¿por qué?|Почему?/Зачем?|Почему pergunta a causa; Зачем, para quê.
@@ -164,7 +195,7 @@ sinto muito|I'm so sorry|lo siento mucho|Мне очень жаль|
 meus pêsames/meus sentimentos|my condolences|mi más sentido pésame|Соболезную|
 =força/força aí/aguenta firme|hang in there|ánimo|Держись|
 vai ficar tudo bem|it's going to be okay|todo va a estar bien|Всё будет хорошо|
-boa sorte|good luck|suerte|Удачи/Ни пуха ни пера|Depois de Ни пуха ни пера se responde К чёрту.
+boa sorte|good luck/break a leg|suerte/mucha mierda|Удачи/Ни пуха ни пера|Depois de Ни пуха ни пера se responde К чёрту.
 parabéns|congratulations|felicidades/enhorabuena|Поздравляю|
 feliz aniversário/parabéns pra você|happy birthday|feliz cumpleaños|С днём рождения/С днюхой|
 feliz ano novo|happy New Year|feliz año nuevo|С Новым годом|
@@ -180,12 +211,12 @@ ferrou/lascou/agora lascou|we're screwed|la liamos|Всё, приехали/Ка
 tá osso/tá difícil/tá complicado/tá foda|it's rough|está difícil/está duro|Тяжко/Всё сложно/Жёстко|
 que azar/que zica|what bad luck|qué mala suerte|Не повезло/Вот невезуха|
 já era|it's gone/it's over|ya fue/se acabó|Всё, пропало/Поезд ушёл|
-que legal/que massa/que da hora/que dahora/que maneiro/que show|that's so cool/how cool|qué guay/qué chido|Круто/Класс/Здорово|
+que legal/que massa/que da hora/que dahora/que maneiro/que show/que irado|that's so cool/how cool/that's sick|qué guay/qué chido/qué chévere/qué padre|Круто/Класс/Здорово|
 =massa/=show/=top/=dahora/da hora/maneiro/irado/irada|cool/awesome|guay/chido|Круто/Класс/Огонь|
 show de bola|awesome|de lujo|Супер/Отлично/Пушка|
 muito bom/muito top/bom demais/top demais|so good|muy bueno/buenísimo|Очень круто/Отлично|
 foda/que foda/muito foda|that's freaking awesome|qué pasada|Офигенно/Огонь|Офигенно é informal; evite com quem não é amigo.
-mandou bem/mandou muito/boa/boa demais|well done/you nailed it|bien hecho/muy bien|Молодец/Красавчик/Красава|
+mandou bem/mandou muito/boa/boa demais|well done/you nailed it/you're killing it|bien hecho/muy bien|Молодец/Красавчик/Красава|
 arrasou/lacrou/você arrasa|you slayed/you killed it|la rompiste|Это было мощно/Ты огонь|
 brabo/brabíssimo/monstro/você é o brabo|you're a beast|eres un crack/qué máquina|Красава/Зверь/Монстр|
 insano/absurdo/surreal|insane|una locura/brutal|Жесть/Это нереально/Офигеть|
@@ -235,7 +266,7 @@ não dá/não rola/hoje não dá|no can do/can't make it|no se puede/no va a pod
 bora marcar/bora marcar algo/vamos marcar/vamos marcar algo|let's make plans|a ver si quedamos|Давай как-нибудь увидимся/Надо бы встретиться|
 tá de pé?/ainda tá de pé?|are we still on?|¿sigue en pie?|Всё в силе?|
 fica pra próxima/fica para próxima/outro dia|maybe next time/rain check|para la próxima|В другой раз/Как-нибудь потом|
-tá de brincadeira?/tá zoando?/tá me zoando?|are you kidding me?|¿me estás vacilando?/¿es broma?|Ты прикалываешься?/Ты шутишь?|
+tá de brincadeira?/tá zoando?/tá me zoando?/tá de sacanagem?/tá de sacanagem comigo?|are you kidding me?/you've got to be kidding?|¿me estás vacilando?/¿es broma?/estás de broma?/me estás tomando el pelo?|Ты прикалываешься?/Ты шутишь?|
 tô brincando/tô zoando/brincadeira/é brincadeira|just kidding/I'm kidding|es broma|Шучу/Да я прикалываюсь|
 faz sentido|makes sense|tiene sentido|Логично/Имеет смысл|
 não faz sentido|that makes no sense|no tiene sentido|Бред какой-то/Это не имеет смысла|
@@ -261,7 +292,7 @@ fala mais devagar/pode falar mais devagar?|can you speak more slowly?|¿puedes h
 você fala inglês?|do you speak English?|¿hablas inglés?|Ты говоришь по-английски?|
 porra|damn it|joder|Блин/Чёрт|Palavrão: traduzi pela versão leve.
 caralho|holy crap|hostia|Офигеть/Ёлки-палки|Palavrão: traduzi pela versão leve.
-dane-se/foda-se|screw it/whatever|que le den|Да пофиг/Плевать|Informal e grosso.
+dane-se/foda-se/fodase/foda se/fodasse/fodac|screw it/fuck it|que le den|Да пофиг/Плевать/Да похуй|Да пофиг é informal; да похуй é palavrão pesado.
 vai se ferrar/vsf/vai catar coquinho|get lost|vete a freír espárragos|Да иди ты/Отвали|Grosseiro.
 lagou/lagou tudo/tá lagando/tá lagando muito/que lag/tá com lag|it's lagging|va con lag/se lagueó|Лагает/Всё лагает|
 bugou/tá bugado/buguei|it's bugged/it glitched|está bugueado/se bugueó|Забаговалось/Тут баг|
@@ -289,6 +320,8 @@ que isso?/que é isso?|what is this?|¿qué es esto?|Это что?/Ты чег�
 
   // Palavras russas em português simples, para o "Por quê?" não depender do palpite palavra por palavra.
   g.LupaGlosas = `
+похуй=tô nem aí (palavrão pesado);
+гениально=genial; всем=para todos, a todos; плюну=vou largar (gíria: dane-se); забью=vou deixar pra lá (gíria); оторвусь=vou curtir sem limite; полной=(em "по полной": ao máximo); надоело=cansou, encheu; задолбало=encheu o saco (gíria); бесишь=(você) irrita; достал=(você) encheu; отстань=me deixa, sai pra lá; доставай=(não) encha; влом=sem saco (gíria); косяк=mancada (gíria); даёшь=(em "ну ты даёшь": você é demais); накосячил=fiz besteira (gíria); кинули=(me) deixaram na mão; продинамили=(me) deram um bolo; что-нибудь=alguma coisa; придумаю=vou inventar, achar um jeito; разберусь=vou resolver; придумаем=vamos inventar; разберёмся=vamos resolver; проще=mais fácil; простого=(do que) o simples; плюнуть=cuspir (em "раз плюнуть": moleza); легкотня=moleza (gíria); для=para; легко=fácil; передряга=perrengue; приключение=aventura; начались=começaram; разборки=brigas, treta; делаю=faço; бездельничаю=fico à toa; ради=pelo amor de, por; бога=Deus; после=depois de; драки=briga; кулаками=com os punhos; машут=agitam; сделано=(está) feito; то=(isso); головы=cabeça; вылетело=voou para fora; наглость=atrevimento; какая=que; подлиза=puxa-saco; нездоровится=não estou bem (de saúde); нехорошо=mal; целое=inteiro; состояние=fortuna; бешеные=loucos, absurdos; деньги=dinheiro; поделаешь=(se) faz; придумай=inventa, dá um jeito;
 вот=olha aí, é isso (aponta ou concorda); именно=exatamente, justamente; так=assim; именно так=exatamente assim; точно=isso mesmo, certinho; конечно=claro; однозначно=sem dúvida;
 сто=cem; процентов=por cento; пудов=(em "сто пудов": com certeza); само=por si; собой=si mesmo; это=isso, isto é; вот-вот=isso mesmo; ой-ой=ih, opa; ага=aham; ок=ok; против=contra; неохота=sem vontade; что-то=meio que, algo; хочется=dá vontade; получится=vai dar (certo); никак=de jeito nenhum; как-нибудь=uma hora dessas; увидимся=a gente se vê; надо=preciso; бы=(deixa a frase no "seria"); встретиться=se encontrar; силе=(em "всё в силе": está de pé); другой=outro; раз=vez; потом=depois; прикалываешься=está zoando (gíria); шутишь=está brincando; шучу=estou brincando; прикалываюсь=estou zoando (gíria); логично=faz sentido; имеет=tem; смысл=sentido; бред=absurdo; какой-то=meio, um tal de; лет=anos; виделись=a gente se via; куда=para onde; пропал=sumiu; прошёл=passou; выспался=dormiu bem; спалось=dormiu; поел=comeu; рассказывай=conta aí; расскажи=conta; слушаю=estou ouvindo; стоит=vale a pena; обожаю=adoro; понравилось=gostei; зашло=curti (gíria); злюсь=estou com raiva; зовут=chamam; приятно=um prazer; познакомиться=conhecer; откуда=de onde; из=de; Бразилии=Brasil; лет=anos; пока=por enquanto, tchau; только=só; учу=estou aprendendo; русский=russo; за=por, a favor; мой=meu; помедленнее=mais devagar; по-английски=em inglês; смысла=sentido; моё=minha praia; тащи=carrega o time (gíria); качать=upar; левел=level; говоришь=você fala; угу=uhum; не-а=nã-não; о=ah; какой=que, qual; было=foi, era; очень-очень=muito mesmo; чуть-чуть=um tiquinho; хорошая=boa; такое=isso, tal coisa; да=sim; нет=não; правда=verdade; согласен=concordo (homem); согласна=concordo (mulher);
 я=eu; ты=você; мы=nós; он=ele; её=ela, dela; его=ele, dele; меня=me, de mim; тебя=você, te; мне=para mim, me; тебе=para você, te; тобой=você; моя=minha; моих=meus; себя=a si mesmo; другом=amigo;

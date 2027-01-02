@@ -1,16 +1,17 @@
 {
   "manifest_version": 3,
   "name": "Lupa: tradutor de estudo",
-  "version": "1.13.2",
+  "version": "1.16.1",
   "description": "Traduz e explica russo, inglês e espanhol, com significado, forma da palavra e gírias.",
   "permissions": ["storage", "contextMenus", "alarms"],
-  "host_permissions": ["https://translate.googleapis.com/*", "https://en.wiktionary.org/*", "https://api.urbandictionary.com/*"],
+  "host_permissions": ["https://translate.googleapis.com/*", "https://generativelanguage.googleapis.com/*", "https://api-free.deepl.com/*", "https://api.deepl.com/*", "https://api.cognitive.microsofttranslator.com/*", "https://en.wiktionary.org/*", "https://api.urbandictionary.com/*"],
   "background": { "service_worker": "sw.js" },
+  "options_ui": { "page": "opcoes.html", "open_in_tab": true },
   "action": { "default_popup": "popup.html", "default_title": "Lupa" },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["ui.js", "ru.js", "dicionario.js", "curso.js", "frases.js", "falas.js", "papeis.js", "card.js", "content.js", "escrever.js"],
+      "js": ["ui.js", "ru.js", "dicionario.js", "curso.js", "frases.js", "falas.js", "memoria.js", "papeis.js", "card.js", "content.js", "escrever.js"],
       "run_at": "document_idle"
     },
     {

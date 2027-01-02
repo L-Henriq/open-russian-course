@@ -78,6 +78,18 @@ aside p{font-size:13px;color:var(--tinta2);padding:6px 12px;margin:0}
 .miolo h2{font-size:22px;margin:32px 0 10px}
 .miolo h3,.miolo h4{font-size:18px;margin:24px 0 8px;font-family:var(--titulo)}
 .miolo p,.miolo li{max-width:68ch}
+.regras-topo{margin-top:14px}
+.regras-busca{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:transparent;border:1px solid var(--pauta);border-radius:10px;padding:10px 12px}
+.regras-grupos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.regras-grupos button{font:inherit;font-size:14px;font-weight:700;color:inherit;background:transparent;border:1px solid var(--pauta);border-radius:999px;padding:7px 13px;cursor:pointer}
+.regras-grupos button[aria-pressed="true"]{background:var(--marca)}
+.regras-grupos small{opacity:.6;font-weight:400}
+.regra{border:1px solid var(--pauta);border-radius:12px;margin:8px 0;overflow:hidden}
+.regra>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;font-weight:700;line-height:1.35}
+.regra>summary::after{content:"+";font-size:20px;font-weight:400;margin-left:auto}
+.regra[open]>summary::after{content:"−"}
+.regra[open]>summary{background:var(--marca)}
+.regra-corpo{padding:2px 14px 12px}
 .tabela{overflow-x:auto;margin:12px 0}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--pauta);vertical-align:top}
@@ -1033,12 +1045,26 @@ function importar(itens, forcar) {
   const y = scrollY; desenhar(); scrollTo(0, y);
 }
 function telaRegras(tela) {
-  tela.innerHTML = `<div class="folha"><div class="cab"><h1>${L("Regras do russo", "Russian rules")}</h1><p>${L("Consulta rápida: conjugação, passado e os seis casos.", "Quick reference: conjugation, past tense and the six cases.")}</p></div><div class="miolo" id="miolo">${REGRAS ? "" : L("<p>Não consegui abrir as regras. Recarregue a página.</p>", "<p>I couldn't open the rules. Reload the page.</p>")}</div></div>`;
+  tela.innerHTML = `<div class="folha"><div class="cab"><h1>${L("Regras do russo", "Russian rules")}</h1><p>${L("Escolha um assunto, toque numa regra para abrir. Ou procure por uma palavra.", "Pick a topic and tap a rule to open it. Or search for a word.")}</p></div><div class="miolo" id="miolo">${REGRAS ? "" : L("<p>Não consegui abrir as regras. Recarregue a página.</p>", "<p>I couldn't open the rules. Reload the page.</p>")}</div></div>`;
   if (!REGRAS) return;
   const m = $("#miolo");
-  m.innerHTML = REGRAS.map((s, i) => `<h2 id="r${i}">${esc(s.t)}</h2>${s.h}`).join("");
-  sonorizar(m);
+  const grupos = [...new Set(REGRAS.map((s) => s.g || L("Outras", "Other")))];
+  if (!grupos.includes(GRUPO)) GRUPO = grupos[0];
+  m.innerHTML = `<div class="regras-topo"><input type="search" class="regras-busca" placeholder="${L("Procurar: plural, idade, ter…", "Search: plural, age, have…")}" aria-label="${L("Procurar uma regra", "Search for a rule")}"><nav class="regras-grupos" aria-label="${L("Assuntos", "Topics")}">${grupos.map((n) => `<button type="button" data-grupo="${esc(n)}">${esc(n)} <small>${REGRAS.filter((s) => (s.g || L("Outras", "Other")) === n).length}</small></button>`).join("")}</nav></div><div class="regras-lista"></div>`;
+  const lista = m.querySelector(".regras-lista"), busca = m.querySelector(".regras-busca");
+  const simples = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const mostrar = () => {
+    const q = simples(busca.value.trim());
+    const itens = q ? REGRAS.filter((s) => (" " + simples(s.t + " " + s.h.replace(/<[^>]+>/g, " "))).replace(/[^a-zа-я0-9]+/g, " ").includes(" " + q)) : REGRAS.filter((s) => (s.g || L("Outras", "Other")) === GRUPO);
+    m.querySelectorAll("[data-grupo]").forEach((b) => b.setAttribute("aria-pressed", String(!q && b.dataset.grupo === GRUPO)));
+    lista.innerHTML = itens.length ? itens.map((s, i) => `<details class="regra"${i === 0 && !q ? " open" : ""}><summary>${esc(s.t)}${q ? ` <small>${esc(s.g || "")}</small>` : ""}</summary><div class="regra-corpo">${s.h}</div></details>`).join("") : L("<p>Nada com essa palavra. Tente outra, como plural ou verbo.</p>", "<p>Nothing with that word. Try another, like plural or verb.</p>");
+    sonorizar(lista);
+  };
+  m.querySelectorAll("[data-grupo]").forEach((b) => b.addEventListener("click", () => { GRUPO = b.dataset.grupo; busca.value = ""; mostrar(); }));
+  busca.addEventListener("input", mostrar);
+  mostrar();
 }
+let GRUPO = "";
 let REGRAS = null;
 dados("regras").then(r => r.ok ? r.json() : null).then(j => { REGRAS = j; if (D && location.hash === "#regras") desenhar(); }).catch(() => {});
 

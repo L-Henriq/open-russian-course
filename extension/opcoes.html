@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ajustes da Lupa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font:15px/1.45 system-ui,"Segoe UI",sans-serif;max-width:640px;margin:0 auto;padding:24px 16px 48px;color:#1d2b26;background:#f6f8f6}
+  h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+  p{margin:4px 0 10px;color:#4a5a54}
+  .cartao{background:#fff;border:1px solid #d5ded9;border-radius:12px;padding:14px;margin:10px 0}
+  .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cartao h3{margin:0;font-size:16px;flex:1}
+  input[type=password],input[type=text]{flex:1;min-width:180px;font:inherit;padding:7px 10px;border:1px solid #b9c8c1;border-radius:8px}
+  button{font:inherit;cursor:pointer;border:1px solid #b9c8c1;background:#fff;border-radius:8px;padding:7px 12px}
+  button.principal{background:#2f6b55;border-color:#2f6b55;color:#fff}
+  .estado{font-size:13px;color:#4a5a54;margin-top:6px;min-height:1em}
+  small{color:#6b7a74}
+  ul{list-style:none;padding:0}li{display:flex;gap:8px;border-bottom:1px solid #e2e9e5;padding:6px 0;align-items:center}
+  li span{flex:1}.ru{font-family:Cambria,Georgia,serif}
+</style>
+</head>
+<body>
+<h1>Ajustes da Lupa</h1>
+<p>As chaves ficam só neste navegador. Cole cada uma no campo dela, nunca em conversa ou arquivo.</p>
+<h2>Tradutores</h2>
+<p>A Lupa tenta de cima para baixo e usa o Google se nenhum responder. Use a seta para mudar a ordem.</p>
+<div id="motores"></div>
+<label class="linha"><input type="checkbox" id="escrita"> Usar também enquanto digito (gasta mais da cota grátis)</label>
+<div class="estado" id="erro"></div>
+<h2>Memória de traduções <small id="total"></small></h2>
+<p>Toda tradução fica salva aqui sozinha, só neste navegador. O que você marcar como "Boa" ou corrigir volta primeiro na próxima vez, e o Gemini imita. As salvas sozinhas só respondem se os tradutores falharem.</p>
+<div class="linha">
+  <button type="button" id="baixar" class="principal">Baixar uma cópia</button>
+  <button type="button" id="trazer">Trazer uma cópia</button>
+  <input type="file" id="arquivo" accept=".json" hidden>
+</div>
+<div class="estado" id="memestado"></div>
+<ul id="memoria"></ul>
+<script src="memoria.js"></script>
+<script src="opcoes.js"></script>
+</body>
+</html>

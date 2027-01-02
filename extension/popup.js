@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+$("ajustes").addEventListener("click", () => chrome.runtime.openOptionsPage());
 const folha = new CSSStyleSheet();
 folha.replaceSync(LupaCartao.CSS);
 // O estilo do cartão entra primeiro, para o popup.css poder ajustar a largura.
